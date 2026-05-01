@@ -16,11 +16,12 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
   const [category, setCategory] = useState<Category>(initial?.category || 'Direction Artistique')
   const [desc,     setDesc]     = useState(initial?.description || '')
   const [tags,     setTags]     = useState(initial?.tags?.join(', ') || '')
-  const [color,     setColor]     = useState(initial?.color     || '#8b5cf6')
-  const [coverUrl,  setCoverUrl]  = useState<string|null>(initial?.cover_url || null)
-  const [githubUrl, setGithubUrl] = useState(initial?.github_url || '')
-  const [liveUrl,   setLiveUrl]   = useState(initial?.live_url   || '')
-  const [urlInput,  setUrlInput]  = useState('')
+  const [color,    setColor]    = useState(initial?.color    || '#8b5cf6')
+  const [images,   setImages]   = useState<string[]>([
+    ...(initial?.cover_url ? [initial.cover_url] : []),
+    ...((initial as any)?.images || []),
+  ])
+  const [urlInput, setUrlInput] = useState('')
   const [uploading,setUploading]= useState(false)
   const [saving,   setSaving]   = useState(false)
   const [toast,    setToast]    = useState({ msg:'', show:false, error:false })
@@ -31,43 +32,67 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
   }
 
   const onDrop = useCallback(async (files: File[]) => {
-    const file = files[0]; if(!file) return
     setUploading(true)
-    const path = `covers/${Date.now()}.${file.name.split('.').pop()}`
-    const { error } = await supabase.storage.from('portfolio').upload(path, file, { upsert:true })
-    if(error){ console.error('Storage upload error:', error); showToast(error.message || 'Erreur upload', true); setUploading(false); return }
-    const { data } = supabase.storage.from('portfolio').getPublicUrl(path)
-    setCoverUrl(data.publicUrl)
+    const urls: string[] = []
+    for (const file of files) {
+      const path = `covers/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop()}`
+      const { error } = await supabase.storage.from('portfolio').upload(path, file, { upsert:true })
+      if (!error) {
+        const { data } = supabase.storage.from('portfolio').getPublicUrl(path)
+        urls.push(data.publicUrl)
+      }
+    }
+    setImages(prev => [...prev, ...urls])
     setUploading(false)
+    showToast(`${urls.length} image(s) ajoutée(s) ✓`)
   }, [])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop, accept:{'image/*':['.jpg','.jpeg','.png','.webp','.gif']}, maxFiles:1
+    onDrop, accept:{'image/*':['.jpg','.jpeg','.png','.webp','.gif']}, multiple: true
   })
 
+  function addUrl() {
+    if (!urlInput.trim()) return
+    setImages(prev => [...prev, urlInput.trim()])
+    setUrlInput('')
+  }
+
+  function removeImage(idx: number) {
+    setImages(prev => prev.filter((_, i) => i !== idx))
+  }
+
+  function moveImage(from: number, to: number) {
+    setImages(prev => {
+      const arr = [...prev]
+      const [item] = arr.splice(from, 1)
+      arr.splice(to, 0, item)
+      return arr
+    })
+  }
+
   async function save() {
-    if(!title.trim()){ showToast('Le titre est requis',true); return }
+    if (!title.trim()) { showToast('Le titre est requis', true); return }
     setSaving(true)
     const payload = {
-      title, year, category, description:desc,
+      title, year, category, description: desc,
       tags: tags.split(',').map(t=>t.trim()).filter(Boolean),
-      color, cover_url: coverUrl,
-      github_url: githubUrl.trim() || null,
-      live_url:   liveUrl.trim()   || null,
+      color,
+      cover_url: images[0] || null,
+      images: images.slice(1),
     }
-    if(isEdit && initial?.id){
-      const { error } = await supabase.from('projects').update(payload).eq('id',initial.id)
-      if(error){ console.error('Supabase update error:', error); showToast(error.message || 'Erreur de mise à jour', true); setSaving(false); return }
+    if (isEdit && initial?.id) {
+      const { error } = await supabase.from('projects').update(payload).eq('id', initial.id)
+      if (error) { showToast('Erreur', true); setSaving(false); return }
       showToast('Mis à jour ✓')
     } else {
       const { data:last } = await supabase.from('projects').select('order_index').order('order_index',{ascending:false}).limit(1)
       const order_index = last?.[0]?.order_index != null ? last[0].order_index+1 : 0
-      const { error } = await supabase.from('projects').insert({...payload,order_index})
-      if(error){ console.error('Supabase insert error:', error); showToast(error.message || 'Erreur de création', true); setSaving(false); return }
+      const { error } = await supabase.from('projects').insert({...payload, order_index})
+      if (error) { showToast('Erreur', true); setSaving(false); return }
       showToast('Projet publié ✓')
     }
     setSaving(false)
-    setTimeout(()=>router.push('/admin'),800)
+    setTimeout(() => router.push('/admin'), 800)
   }
 
   return (
@@ -97,19 +122,15 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
             <label className="form-label">Description</label>
             <textarea className="form-input" value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Courte description..." />
           </div>
-          <div className="form-group">
-            <label className="form-label">Lien GitHub</label>
-            <input className="form-input" value={githubUrl} onChange={e=>setGithubUrl(e.target.value)} placeholder="https://github.com/..." />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Live Demo</label>
-            <input className="form-input" value={liveUrl} onChange={e=>setLiveUrl(e.target.value)} placeholder="https://..." />
-          </div>
         </div>
       </div>
 
       <div className="form-card">
-        <div className="form-section">Couverture</div>
+        <div className="form-section">Images du projet</div>
+        <p style={{fontSize:'0.75rem',color:'var(--muted)',marginBottom:'1.25rem'}}>
+          La première image sera la couverture. Tu peux en ajouter plusieurs pour la galerie.
+        </p>
+
         <div className="form-group" style={{marginBottom:'1.25rem'}}>
           <label className="form-label">Couleur dominante</label>
           <div className="color-swatches">
@@ -118,31 +139,50 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
             ))}
           </div>
         </div>
-        {coverUrl ? (
-          <div className="cover-preview-wrap">
-            <Image src={coverUrl} alt="cover" width={800} height={150} className="cover-preview" />
-            <button className="remove-cover-btn" onClick={()=>setCoverUrl(null)}>✕</button>
-          </div>
-        ) : (
-          <div className="cover-preview-placeholder" style={{background:color+'22',color}}>
-            {title.charAt(0)||'?'}
+
+        {/* Image grid */}
+        {images.length > 0 && (
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:'0.75rem',marginBottom:'1rem'}}>
+            {images.map((img, i) => (
+              <div key={i} style={{position:'relative',borderRadius:10,overflow:'hidden',border:`2px solid ${i===0?'rgba(139,92,246,0.6)':'rgba(255,255,255,0.06)'}`,aspectRatio:'4/3'}}>
+                <Image src={img} alt="" fill style={{objectFit:'cover'}} />
+                {i === 0 && (
+                  <div style={{position:'absolute',top:'0.4rem',left:'0.4rem',background:'rgba(139,92,246,0.9)',color:'#fff',fontSize:'0.55rem',padding:'0.2rem 0.5rem',borderRadius:'100px',letterSpacing:'0.08em',textTransform:'uppercase'}}>
+                    Couverture
+                  </div>
+                )}
+                <div style={{position:'absolute',top:'0.4rem',right:'0.4rem',display:'flex',gap:'0.3rem'}}>
+                  {i > 0 && (
+                    <button onClick={()=>moveImage(i,i-1)} style={{background:'rgba(4,4,10,0.8)',border:'none',color:'#fff',width:24,height:24,borderRadius:'50%',cursor:'pointer',fontSize:'0.7rem',display:'flex',alignItems:'center',justifyContent:'center'}}>←</button>
+                  )}
+                  {i < images.length-1 && (
+                    <button onClick={()=>moveImage(i,i+1)} style={{background:'rgba(4,4,10,0.8)',border:'none',color:'#fff',width:24,height:24,borderRadius:'50%',cursor:'pointer',fontSize:'0.7rem',display:'flex',alignItems:'center',justifyContent:'center'}}>→</button>
+                  )}
+                  <button onClick={()=>removeImage(i)} style={{background:'rgba(248,113,113,0.8)',border:'none',color:'#fff',width:24,height:24,borderRadius:'50%',cursor:'pointer',fontSize:'0.8rem',display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
+
+        {/* Drop zone */}
         <div {...getRootProps()} className={`upload-zone${isDragActive?' drag-over':''}`} style={{marginBottom:'1rem'}}>
           <input {...getInputProps()} />
-          <p>{uploading?'Upload...' : isDragActive?'Drop ici !' : <><strong>Clique ou glisse</strong> une image</>}</p>
-          <small style={{fontSize:'0.65rem',color:'#555',display:'block',marginTop:'0.3rem'}}>JPG, PNG, WebP — 8MB max</small>
+          <p>{uploading ? 'Upload en cours...' : isDragActive ? 'Dépose ici !' : <><strong>Clique ou glisse</strong> plusieurs images</>}</p>
+          <small style={{fontSize:'0.65rem',color:'#555',display:'block',marginTop:'0.3rem'}}>JPG, PNG, WebP — plusieurs fichiers acceptés</small>
         </div>
+
+        {/* URL input */}
         <div style={{display:'flex',gap:'0.5rem'}}>
-          <input className="form-input" value={urlInput} onChange={e=>setUrlInput(e.target.value)} placeholder="Ou colle une URL d'image..." style={{flex:1}} onKeyDown={e=>{ if(e.key==='Enter'&&urlInput.trim()){setCoverUrl(urlInput.trim());setUrlInput('')}}} />
-          <button className="btn btn-ghost" onClick={()=>{if(urlInput.trim()){setCoverUrl(urlInput.trim());setUrlInput('')}}} style={{flexShrink:0}}>OK</button>
+          <input className="form-input" value={urlInput} onChange={e=>setUrlInput(e.target.value)} placeholder="Ou colle une URL d'image..." style={{flex:1}} onKeyDown={e=>{ if(e.key==='Enter') addUrl() }} />
+          <button className="btn btn-ghost" onClick={addUrl} style={{flexShrink:0}}>Ajouter</button>
         </div>
       </div>
 
       <div className="form-actions">
         <button className="btn btn-ghost" onClick={()=>router.push('/admin')}>Annuler</button>
         <button className="btn btn-acid" onClick={save} disabled={saving}>
-          {saving?'Sauvegarde...' : isEdit?'Mettre à jour →':'Publier →'}
+          {saving ? 'Sauvegarde...' : isEdit ? 'Mettre à jour →' : 'Publier →'}
         </button>
       </div>
 
@@ -150,4 +190,3 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
     </>
   )
 }
-// images multiple handled via cover_url + images[]
