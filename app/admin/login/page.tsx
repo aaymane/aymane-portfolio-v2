@@ -32,11 +32,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{minHeight:'100vh',background:'#04040a',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif'}}>
+    <div style={{minHeight:'100vh',background:'#04040a',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',padding:'1.5rem',boxSizing:'border-box'}}>
       <div style={{marginBottom:'2rem',fontFamily:'Syne,sans-serif',fontWeight:800,fontSize:'1.1rem',background:'linear-gradient(135deg,#a78bfa,#22d3ee)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>
         AYMANE AMRI
       </div>
-      <div style={{background:'#0e0e1a',border:'1px solid rgba(255,255,255,0.07)',borderRadius:24,padding:'2.5rem',width:'100%',maxWidth:420}}>
+      <div style={{background:'#0e0e1a',border:'1px solid rgba(255,255,255,0.07)',borderRadius:24,padding:'clamp(1.5rem,5vw,2.5rem)',width:'100%',maxWidth:420,boxSizing:'border-box'}}>
         <h1 style={{fontFamily:'Syne,sans-serif',fontWeight:700,fontSize:'1.6rem',color:'#ededf5',marginBottom:'0.5rem'}}>Accès Admin</h1>
         <p style={{color:'#5a5a78',fontSize:'0.85rem',marginBottom:'2rem'}}>Connecte-toi pour gérer ton portfolio.</p>
         <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:'1rem'}}>

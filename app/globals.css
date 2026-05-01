@@ -867,6 +867,14 @@ select.form-input { cursor: pointer; }
   .hero-actions { flex-direction: column; align-items: flex-start; }
   footer { padding: 1.5rem; }
   .work-intro { gap: 1.25rem; }
+
+  /* Admin mobile */
+  .admin-nav { padding: 1rem 1.5rem; }
+  .admin-main { padding: 1.5rem 1.25rem; }
+  .admin-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+  .project-row { flex-wrap: wrap; }
+  .row-actions { flex-shrink: 0; }
+  .cat-pill { font-size: 0.52rem; padding: 0.18rem 0.55rem; }
 }
 
 @media (max-width: 480px) {
@@ -874,7 +882,30 @@ select.form-input { cursor: pointer; }
   .about-stats { grid-template-columns: repeat(3,1fr); }
   .work-filters { gap: 0.35rem; }
   .wf-btn { font-size: 0.6rem; padding: 0.35rem 0.75rem; }
-  .hero-title { font-size: clamp(3rem, 12vw, 5rem); }
+  /* hero title: taille réduite pour ne pas déborder sur petits écrans */
+  .hero-title { font-size: clamp(2.2rem, 11vw, 5rem); }
   .contact-inner { padding: 3.5rem 1.25rem; }
   .section-inner { padding: 4rem 1.25rem; }
+
+  /* About stats: réduire la taille pour éviter que "2en1" soit rogné */
+  .astat-n { font-size: 1.7rem; }
+  .astat { padding: 1.2rem 0.6rem; }
+  .astat-l { font-size: 0.55rem; }
+
+  /* Admin mobile */
+  .admin-main { padding: 1.25rem 1rem; }
+  .project-row { padding: 0.75rem 1rem; }
+  .row-meta { font-size: 0.62rem; }
+  .cat-pill { display: none; }
+  .row-actions { width: 100%; justify-content: flex-end; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); }
+  .admin-title { font-size: 1.2rem; }
+}
+
+@media (max-width: 360px) {
+  /* Extra petit écran : encore plus compact */
+  .hero-title { font-size: clamp(1.8rem, 11vw, 2.8rem); }
+  .astat-n { font-size: 1.4rem; }
+  .astat { padding: 1rem 0.5rem; }
+  .section-inner { padding: 3.5rem 1rem; }
+  .hero-content { padding: 0 1rem; }
 }

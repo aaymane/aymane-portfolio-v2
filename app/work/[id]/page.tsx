@@ -97,7 +97,8 @@ export default function ProjectPage() {
           white-space: nowrap;
         }
         .wp-hero {
-          height: 100vh;
+          height: 100svh;
+          min-height: 500px;
           position: relative;
           overflow: hidden;
         }
@@ -273,7 +274,8 @@ export default function ProjectPage() {
 
         @media (max-width: 768px) {
           .wp-nav { padding: 1.25rem 1.5rem; }
-          .wp-hero-info { left: 1.5rem; right: 1.5rem; bottom: 2rem; }
+          .wp-hero { height: 65svh; min-height: 420px; }
+          .wp-hero-info { left: 1.5rem; right: 1.5rem; bottom: 1.75rem; }
           .wp-hero-placeholder { font-size: 5rem; }
           .wp-content { padding: 3rem 1.5rem; }
           .wp-desc-grid { grid-template-columns: 1fr; gap: 2rem; margin-bottom: 3rem; }
@@ -287,12 +289,21 @@ export default function ProjectPage() {
           .wp-nav { padding: 1rem 1.25rem; }
           .wp-nav-logo { font-size: 0.85rem; }
           .wp-back-btn { padding: 0.4rem 0.9rem; font-size: 0.65rem; }
-          .wp-hero-info { left: 1.25rem; right: 1.25rem; bottom: 1.5rem; }
+          .wp-hero { height: 60svh; min-height: 360px; }
+          .wp-hero-info { left: 1.25rem; right: 1.25rem; bottom: 1.25rem; }
           .wp-content { padding: 2.5rem 1.25rem; }
           .wp-desc-text { font-size: 0.92rem; }
           .wp-thumb { width: 52px; height: 40px; }
           .wp-hero-meta { gap: 0.5rem; }
           .wp-meta-pill { font-size: 0.65rem; padding: 0.25rem 0.6rem; }
+          .wp-thumbs { gap: 0.35rem; }
+        }
+
+        @media (max-width: 360px) {
+          .wp-hero { height: 55svh; min-height: 300px; }
+          .wp-hero-info { left: 1rem; right: 1rem; bottom: 1rem; }
+          .wp-content { padding: 2rem 1rem; }
+          .wp-thumb { width: 44px; height: 34px; }
         }
       `}</style>
 
