@@ -17,10 +17,15 @@ const CAT_COLOR: Record<string, string> = {
 export default function ProjectPage() {
   const { id } = useParams()
   const router = useRouter()
-  const [project, setProject]   = useState<any>(null)
+  const [project, setProject]     = useState<any>(null)
   const [activeImg, setActiveImg] = useState(0)
-  const [loading, setLoading]   = useState(true)
+  const [loading, setLoading]     = useState(true)
+
+  // ── Swipe live (Instagram) ──
+  const [dragOffset, setDragOffset] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
   const touchStartX = useRef(0)
+  const dragRef     = useRef(0)
 
   useEffect(() => {
     supabase.from('projects').select('*').eq('id', id).single()
@@ -30,16 +35,32 @@ export default function ProjectPage() {
   const prev = (total: number) => setActiveImg(i => (i - 1 + total) % total)
   const next = (total: number) => setActiveImg(i => (i + 1) % total)
 
-  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX }
-  const onTouchEnd   = (e: React.TouchEvent, total: number) => {
-    const diff = touchStartX.current - e.changedTouches[0].clientX
-    if (Math.abs(diff) > 40) diff > 0 ? next(total) : prev(total)
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+    dragRef.current = 0
+    setIsDragging(true)
+  }
+
+  const onTouchMove = (e: React.TouchEvent, total: number) => {
+    const diff = e.touches[0].clientX - touchStartX.current
+    dragRef.current = diff
+    // résistance élastique en bout de galerie
+    const atEdge = (activeImg === 0 && diff > 0) || (activeImg === total - 1 && diff < 0)
+    setDragOffset(atEdge ? diff * 0.25 : diff)
+  }
+
+  const onTouchEnd = (_e: React.TouchEvent, total: number) => {
+    setIsDragging(false)
+    setDragOffset(0)
+    if (Math.abs(dragRef.current) > 45) {
+      dragRef.current < 0 ? next(total) : prev(total)
+    }
   }
 
   if (loading) return <div className="wp-loading">Chargement...</div>
   if (!project) return (
     <div className="wp-loading">
-      Projet introuvable. <Link href="/" style={{color:'#8b5cf6',marginLeft:'0.5rem'}}>Retour</Link>
+      Projet introuvable. <Link href="/" style={{ color: '#8b5cf6', marginLeft: '0.5rem' }}>Retour</Link>
     </div>
   )
 
@@ -63,7 +84,7 @@ export default function ProjectPage() {
           font-family: Inter, sans-serif; color: #ededf5; overflow-x: hidden;
         }
 
-        /* ── NAV ── */
+        /* NAV */
         .wp-nav {
           position: fixed; top: 0; left: 0; right: 0; z-index: 100;
           display: flex; justify-content: space-between; align-items: center;
@@ -85,17 +106,19 @@ export default function ProjectPage() {
           cursor: pointer; font-family: Inter, sans-serif; white-space: nowrap;
         }
 
-        /* ── HERO ── */
+        /* HERO — PC : plein écran avec cover */
         .wp-hero {
           height: 100svh; min-height: 500px;
           position: relative; overflow: hidden;
+          background: #07070f;
         }
         .wp-hero-overlay {
           position: absolute; inset: 0; z-index: 1;
           background: linear-gradient(to bottom, transparent 35%, rgba(4,4,10,0.97) 100%);
         }
         .wp-hero-placeholder {
-          width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+          width: 100%; height: 100%;
+          display: flex; align-items: center; justify-content: center;
           font-family: Syne, sans-serif; font-size: 8rem; font-weight: 800;
         }
         .wp-hero-info {
@@ -108,7 +131,7 @@ export default function ProjectPage() {
         .wp-hero-title {
           font-family: Syne, sans-serif; font-size: clamp(2rem, 7vw, 5rem);
           font-weight: 800; line-height: 0.95; letter-spacing: -0.04em;
-          margin-bottom: 1rem; word-break: break-word; overflow-wrap: break-word;
+          margin-bottom: 1rem; word-break: break-word;
         }
         .wp-hero-meta { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
         .wp-meta-pill {
@@ -117,7 +140,15 @@ export default function ProjectPage() {
           border-radius: 100px; white-space: nowrap;
         }
 
-        /* ── CONTENT ── */
+        /* HERO — mobile : on montre l'image en entier (contain) */
+        .wp-hero-mobile-img {
+          display: none;
+          width: 100%;
+          position: relative;
+        }
+        .wp-hero-desktop-img { display: contents; }
+
+        /* CONTENT */
         .wp-content {
           max-width: 1100px; margin: 0 auto;
           padding: 5rem 3rem; box-sizing: border-box;
@@ -144,47 +175,39 @@ export default function ProjectPage() {
           line-height: 1.9; font-weight: 300; font-style: italic;
         }
 
-        /* ── CAROUSEL ── */
+        /* CAROUSEL */
         .wp-carousel-wrap { margin-bottom: 5rem; }
-
         .wp-carousel {
-          position: relative;
-          width: 100%;
-          /* 16:9 sur PC — bien proportionné pour des photos de projet */
-          aspect-ratio: 16 / 9;
-          border-radius: 16px;
-          overflow: hidden;
+          position: relative; width: 100%;
+          aspect-ratio: 16/9;
+          border-radius: 16px; overflow: hidden;
           background: #07070f;
           border: 1px solid rgba(255,255,255,0.06);
-          user-select: none;
-          cursor: grab;
+          user-select: none; cursor: grab; touch-action: pan-y;
         }
         .wp-carousel:active { cursor: grabbing; }
 
-        /* Piste : toutes les images côte à côte */
+        /* Piste — suit le doigt en temps réel */
         .wp-carousel-track {
-          display: flex;
-          width: 100%;
-          height: 100%;
+          display: flex; width: 100%; height: 100%;
           will-change: transform;
-          transition: transform 0.48s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .wp-carousel-track.snap {
+          transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .wp-carousel-slide {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          flex-shrink: 0;
-          flex-grow: 0;
+          position: relative; width: 100%; height: 100%;
+          flex-shrink: 0; flex-grow: 0;
         }
 
-        /* Boutons prev/next */
+        /* Flèches PC */
         .wp-carousel-btn {
           position: absolute; top: 50%; transform: translateY(-50%);
           background: rgba(4,4,10,0.65); backdrop-filter: blur(10px);
           border: 1px solid rgba(255,255,255,0.14);
           color: #ededf5; width: 48px; height: 48px;
           border-radius: 50%; cursor: pointer;
-          font-size: 1.4rem; line-height: 1;
+          font-size: 1.5rem; line-height: 1;
           display: flex; align-items: center; justify-content: center;
           z-index: 4; transition: background 0.2s, border-color 0.2s;
         }
@@ -204,19 +227,16 @@ export default function ProjectPage() {
           height: 6px; border-radius: 100px;
           background: rgba(255,255,255,0.32);
           border: none; cursor: pointer; padding: 0;
-          transition: width 0.28s cubic-bezier(0.25,1,0.5,1),
-                      background 0.28s ease;
+          transition: width 0.28s cubic-bezier(0.25,1,0.5,1), background 0.28s;
           width: 6px; flex-shrink: 0;
         }
         .wp-dot.active { width: 22px; background: #fff; }
 
-        /* Compteur discret */
         .wp-carousel-counter {
           position: absolute; top: 1rem; right: 1rem;
           background: rgba(4,4,10,0.65); backdrop-filter: blur(8px);
           padding: 0.28rem 0.75rem; border-radius: 100px;
-          font-size: 0.62rem; color: #7070a0; z-index: 4;
-          letter-spacing: 0.05em;
+          font-size: 0.62rem; color: #7070a0; z-index: 4; letter-spacing: 0.05em;
         }
 
         /* Miniatures */
@@ -224,20 +244,17 @@ export default function ProjectPage() {
         .wp-thumb {
           width: 72px; height: 54px; border-radius: 8px; overflow: hidden;
           cursor: pointer; transition: border-color 0.2s, opacity 0.2s;
-          flex-shrink: 0; opacity: 0.55;
+          flex-shrink: 0; opacity: 0.5; position: relative;
         }
         .wp-thumb.active { opacity: 1; }
-        .wp-thumb:hover  { opacity: 0.85; }
+        .wp-thumb:hover  { opacity: 0.8; }
 
-        /* Image seule (pas de galerie) */
+        /* Image seule */
         .wp-single-img {
           border-radius: 16px; overflow: hidden;
           border: 1px solid rgba(255,255,255,0.05);
-          margin-bottom: 5rem;
-          background: #07070f;
-          /* ratio fixe pour que ce soit bien cadré sur PC aussi */
-          aspect-ratio: 16/9;
-          position: relative;
+          margin-bottom: 5rem; background: #07070f;
+          aspect-ratio: 16/9; position: relative;
         }
 
         /* Footer */
@@ -255,16 +272,27 @@ export default function ProjectPage() {
         /* ── RESPONSIVE ── */
         @media (max-width: 768px) {
           .wp-nav { padding: 1.25rem 1.5rem; }
-          .wp-hero { height: 65svh; min-height: 420px; }
-          .wp-hero-info { left: 1.5rem; right: 1.5rem; bottom: 1.75rem; }
+
+          /* Hero mobile : image plein cadre sans crop */
+          .wp-hero {
+            height: auto; min-height: unset;
+            display: flex; flex-direction: column;
+          }
+          .wp-hero-desktop-img { display: none; }
+          .wp-hero-mobile-img  { display: block; }
+          .wp-hero-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(4,4,10,0.92) 100%);
+          }
+          .wp-hero-info { position: relative; bottom: auto; left: auto; right: auto; padding: 1.5rem; background: #04040a; }
+
           .wp-content { padding: 3rem 1.5rem; }
           .wp-desc-grid { grid-template-columns: 1fr; gap: 2rem; margin-bottom: 3rem; }
           .wp-carousel-wrap { margin-bottom: 3rem; }
-          .wp-single-img { margin-bottom: 3rem; }
-          /* Ratio 4:3 sur tablette/mobile — plus adapté aux photos portrait */
-          .wp-carousel { aspect-ratio: 4/3; cursor: default; }
-          .wp-single-img { aspect-ratio: 4/3; }
-          /* Cacher les boutons sur mobile (swipe suffit) */
+          .wp-single-img { margin-bottom: 3rem; aspect-ratio: 4/3; }
+
+          /* Carrousel tablette : ratio 4:3 */
+          .wp-carousel { aspect-ratio: 4/3; cursor: default; touch-action: pan-y; }
+          /* Flèches inutiles sur mobile — le swipe suffit */
           .wp-carousel-btn { display: none; }
           .wp-thumb { width: 60px; height: 45px; }
         }
@@ -273,23 +301,22 @@ export default function ProjectPage() {
           .wp-nav { padding: 1rem 1.25rem; }
           .wp-nav-logo { font-size: 0.85rem; }
           .wp-back-btn { padding: 0.4rem 0.9rem; font-size: 0.65rem; }
-          .wp-hero { height: 60svh; min-height: 360px; }
-          .wp-hero-info { left: 1.25rem; right: 1.25rem; bottom: 1.25rem; }
           .wp-content { padding: 2.5rem 1.25rem; }
+          .wp-hero-info { padding: 1.25rem; }
           .wp-desc-text { font-size: 0.92rem; }
-          /* Ratio carré style Instagram sur petits téléphones */
-          .wp-carousel { aspect-ratio: 1/1; border-radius: 12px; }
-          .wp-single-img { aspect-ratio: 1/1; border-radius: 12px; }
+          /* Carré Instagram sur petits téléphones */
+          .wp-carousel { aspect-ratio: 1/1; border-radius: 0; border-left: none; border-right: none; }
+          .wp-single-img { aspect-ratio: 1/1; border-radius: 0; }
           .wp-thumb { width: 52px; height: 52px; border-radius: 6px; }
           .wp-hero-meta { gap: 0.5rem; }
           .wp-meta-pill { font-size: 0.65rem; padding: 0.25rem 0.6rem; }
           .wp-thumbs { gap: 0.35rem; }
+          .wp-carousel-wrap { margin-bottom: 2.5rem; }
         }
 
         @media (max-width: 360px) {
-          .wp-hero { height: 55svh; min-height: 300px; }
-          .wp-hero-info { left: 1rem; right: 1rem; bottom: 1rem; }
           .wp-content { padding: 2rem 1rem; }
+          .wp-hero-info { padding: 1rem; }
           .wp-thumb { width: 44px; height: 44px; }
         }
       `}</style>
@@ -304,20 +331,36 @@ export default function ProjectPage() {
 
         {/* HERO */}
         <div className="wp-hero">
-          {allImages.length > 0 ? (
-            <Image src={allImages[0]} alt={project.title} fill style={{objectFit:'cover'}} priority />
-          ) : (
+          {allImages.length > 0 ? (<>
+            {/* PC : fill + cover = plein écran */}
+            <div className="wp-hero-desktop-img">
+              <Image src={allImages[0]} alt={project.title} fill style={{ objectFit: 'cover' }} priority />
+            </div>
+            {/* Mobile : image naturelle pleine largeur, pas de crop */}
+            <div className="wp-hero-mobile-img">
+              <Image
+                src={allImages[0]}
+                alt={project.title}
+                width={800}
+                height={600}
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+                priority
+              />
+            </div>
+          </>) : (
             <div
               className="wp-hero-placeholder"
-              style={{background:`linear-gradient(135deg,${project.color}18,${project.color}08)`,color:project.color+'22'}}
+              style={{ background: `linear-gradient(135deg,${project.color}18,${project.color}08)`, color: project.color + '22' }}
             >
               {project.title.charAt(0)}
             </div>
           )}
+
           <div className="wp-hero-overlay" />
+
           <div className="wp-hero-info">
-            <p className="wp-hero-cat" style={{color:accentColor}}>
-              <span style={{width:20,height:1,background:accentColor,display:'inline-block',flexShrink:0}} />
+            <p className="wp-hero-cat" style={{ color: accentColor }}>
+              <span style={{ width: 20, height: 1, background: accentColor, display: 'inline-block', flexShrink: 0 }} />
               {project.category}
             </p>
             <h1 className="wp-hero-title">{project.title}</h1>
@@ -325,8 +368,8 @@ export default function ProjectPage() {
               <span className="wp-meta-pill">{project.year}</span>
               {project.client && <span className="wp-meta-pill">Client : {project.client}</span>}
               {project.role   && <span className="wp-meta-pill">{project.role}</span>}
-              {project.tags?.map((t:string) => (
-                <span key={t} className="wp-meta-pill" style={{fontSize:'0.65rem'}}>{t}</span>
+              {project.tags?.map((t: string) => (
+                <span key={t} className="wp-meta-pill" style={{ fontSize: '0.65rem' }}>{t}</span>
               ))}
             </div>
           </div>
@@ -340,7 +383,7 @@ export default function ProjectPage() {
             <div className="wp-desc-grid">
               <div>
                 <p className="wp-section-label">
-                  <span style={{width:20,height:1,background:'#8b5cf6',display:'inline-block'}} />
+                  <span style={{ width: 20, height: 1, background: '#8b5cf6', display: 'inline-block' }} />
                   À propos
                 </p>
                 <div className="wp-links">
@@ -356,25 +399,26 @@ export default function ProjectPage() {
             </div>
           )}
 
-          {/* ── CARROUSEL ── */}
+          {/* ── CAROUSEL ── */}
           {allImages.length > 1 && (
             <div className="wp-carousel-wrap">
               <p className="wp-section-label">
-                <span style={{width:20,height:1,background:'#8b5cf6',display:'inline-block'}} />
+                <span style={{ width: 20, height: 1, background: '#8b5cf6', display: 'inline-block' }} />
                 Galerie
               </p>
 
               <div
                 className="wp-carousel"
                 onTouchStart={onTouchStart}
+                onTouchMove={e => onTouchMove(e, allImages.length)}
                 onTouchEnd={e => onTouchEnd(e, allImages.length)}
               >
-                {/* Piste glissante */}
+                {/* Piste : suit le doigt en temps réel */}
                 <div
-                  className="wp-carousel-track"
-                  style={{ transform: `translateX(-${activeImg * 100}%)` }}
+                  className={`wp-carousel-track${isDragging ? '' : ' snap'}`}
+                  style={{ transform: `translateX(calc(-${activeImg * 100}% + ${dragOffset}px))` }}
                 >
-                  {allImages.map((img:string, i:number) => (
+                  {allImages.map((img: string, i: number) => (
                     <div key={i} className="wp-carousel-slide">
                       <Image
                         src={img}
@@ -387,13 +431,13 @@ export default function ProjectPage() {
                   ))}
                 </div>
 
-                {/* Boutons prev / next */}
-                <button onClick={() => prev(allImages.length)} className="wp-carousel-btn wp-carousel-prev" aria-label="Image précédente">‹</button>
-                <button onClick={() => next(allImages.length)} className="wp-carousel-btn wp-carousel-next" aria-label="Image suivante">›</button>
+                {/* Flèches PC */}
+                <button onClick={() => prev(allImages.length)} className="wp-carousel-btn wp-carousel-prev" aria-label="Précédent">‹</button>
+                <button onClick={() => next(allImages.length)} className="wp-carousel-btn wp-carousel-next" aria-label="Suivant">›</button>
 
-                {/* Dots Instagram */}
+                {/* Dots */}
                 <div className="wp-carousel-dots">
-                  {allImages.map((_:string, i:number) => (
+                  {allImages.map((_: string, i: number) => (
                     <button
                       key={i}
                       className={`wp-dot${activeImg === i ? ' active' : ''}`}
@@ -407,16 +451,16 @@ export default function ProjectPage() {
                 <div className="wp-carousel-counter">{activeImg + 1} / {allImages.length}</div>
               </div>
 
-              {/* Miniatures cliquables */}
+              {/* Miniatures */}
               <div className="wp-thumbs">
-                {allImages.map((img:string, i:number) => (
+                {allImages.map((img: string, i: number) => (
                   <div
                     key={i}
                     onClick={() => setActiveImg(i)}
                     className={`wp-thumb${activeImg === i ? ' active' : ''}`}
-                    style={{border:`2px solid ${activeImg === i ? accentColor : 'rgba(255,255,255,0.06)'}`}}
+                    style={{ border: `2px solid ${activeImg === i ? accentColor : 'rgba(255,255,255,0.06)'}` }}
                   >
-                    <Image src={img} alt="" fill style={{objectFit:'cover'}} />
+                    <Image src={img} alt="" fill style={{ objectFit: 'cover' }} />
                   </div>
                 ))}
               </div>
@@ -425,8 +469,8 @@ export default function ProjectPage() {
 
           {/* Image seule */}
           {allImages.length === 1 && (
-            <div className="wp-single-img" style={{marginBottom:'5rem'}}>
-              <Image src={allImages[0]} alt={project.title} fill style={{objectFit:'cover'}} />
+            <div className="wp-single-img" style={{ marginBottom: '5rem' }}>
+              <Image src={allImages[0]} alt={project.title} fill style={{ objectFit: 'cover' }} />
             </div>
           )}
 
