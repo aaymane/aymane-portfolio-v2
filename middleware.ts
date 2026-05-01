@@ -6,10 +6,9 @@ export function middleware(request: NextRequest) {
 
   if (pathname === '/admin/login') return NextResponse.next()
 
-  const token = request.cookies.get('admin_token')?.value
-  const adminToken = process.env.ADMIN_TOKEN
+  const auth = request.cookies.get('admin_auth')?.value
 
-  if (!adminToken || !token || token !== adminToken) {
+  if (auth !== 'true') {
     return NextResponse.redirect(new URL('/admin/login', request.url))
   }
 
