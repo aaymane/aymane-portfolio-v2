@@ -150,3 +150,4 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
     </>
   )
 }
+// images multiple handled via cover_url + images[]

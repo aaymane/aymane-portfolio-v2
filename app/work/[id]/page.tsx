@@ -1,222 +1,191 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Project } from '@/lib/types'
 
 const CAT_COLOR: Record<string, string> = {
   'Direction Artistique': '#8b5cf6',
-  'Motion Design':        '#06b6d4',
-  'Photo':                '#f59e0b',
-  'Identité Visuelle':    '#8b5cf6',
-  'UI/UX':                '#06b6d4',
-  'Développement':        '#10b981',
+  'Motion Design': '#06b6d4',
+  'Photo': '#f59e0b',
+  'Identité Visuelle': '#8b5cf6',
+  'UI/UX': '#06b6d4',
+  'Développement': '#10b981',
 }
 
-export default function ProjectDetailPage() {
-  const { id } = useParams<{ id: string }>()
-  const [project, setProject] = useState<Project | null>(null)
-  const [loading, setLoading]  = useState(true)
+export default function ProjectPage() {
+  const { id } = useParams()
+  const router = useRouter()
+  const [project, setProject] = useState<any>(null)
+  const [activeImg, setActiveImg] = useState(0)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     supabase.from('projects').select('*').eq('id', id).single()
       .then(({ data }) => { setProject(data); setLoading(false) })
   }, [id])
 
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ color: 'var(--muted)', fontFamily: 'Syne, sans-serif' }}>Chargement...</div>
-      </div>
-    )
-  }
+  if (loading) return (
+    <div style={{minHeight:'100vh',background:'#04040a',display:'flex',alignItems:'center',justifyContent:'center',color:'#5a5a78',fontFamily:'Inter,sans-serif',fontStyle:'italic'}}>
+      Chargement...
+    </div>
+  )
 
-  if (!project) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
-        <div style={{ color: 'var(--off)', fontFamily: 'Syne, sans-serif', fontSize: '1.2rem' }}>Projet introuvable</div>
-        <Link href="/#work" style={{ color: 'var(--muted)', fontSize: '0.8rem', textDecoration: 'none' }}>← Retour aux projets</Link>
-      </div>
-    )
-  }
+  if (!project) return (
+    <div style={{minHeight:'100vh',background:'#04040a',display:'flex',alignItems:'center',justifyContent:'center',color:'#5a5a78',fontFamily:'Inter,sans-serif'}}>
+      Projet introuvable. <Link href="/" style={{color:'#8b5cf6',marginLeft:'0.5rem'}}>Retour</Link>
+    </div>
+  )
 
-  const accentColor = CAT_COLOR[project.category] || '#8b5cf6'
+  const allImages = [
+    ...(project.cover_url ? [project.cover_url] : []),
+    ...(project.images || []),
+  ].filter(Boolean)
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--off)' }}>
+    <div style={{minHeight:'100vh',background:'#04040a',fontFamily:'Inter,sans-serif',color:'#ededf5'}}>
 
-      {/* ── NAV ── */}
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '1.25rem 3rem',
-        background: 'rgba(4,4,10,0.85)',
-        backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
-      }}>
-        <Link href="/" style={{
-          fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '1rem',
-          background: 'linear-gradient(135deg,#a78bfa,#22d3ee)',
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-          textDecoration: 'none',
-        }}>
+      {/* NAV */}
+      <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,display:'flex',justifyContent:'space-between',alignItems:'center',padding:'1.5rem 3rem',background:'rgba(4,4,10,0.9)',backdropFilter:'blur(20px)',borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
+        <Link href="/" style={{fontFamily:'Syne,sans-serif',fontWeight:800,fontSize:'1rem',background:'linear-gradient(135deg,#a78bfa,#22d3ee)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>
           AYMANE AMRI
         </Link>
-        <Link href="/#work" style={{
-          fontSize: '0.7rem', color: 'var(--muted)', textDecoration: 'none',
-          border: '1px solid rgba(255,255,255,0.1)', borderRadius: '100px',
-          padding: '0.4rem 1rem', transition: 'all 0.2s',
-        }}>
-          ← Tous les projets
-        </Link>
+        <button onClick={() => router.back()} style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.1)',color:'#ededf5',padding:'0.5rem 1.2rem',borderRadius:'100px',fontSize:'0.72rem',letterSpacing:'0.1em',textTransform:'uppercase',cursor:'pointer',fontFamily:'Inter,sans-serif'}}>
+          ← Retour
+        </button>
       </nav>
 
-      {/* ── HERO IMAGE ── */}
-      <div style={{ paddingTop: '80px' }}>
-        {project.cover_url ? (
-          <div style={{ width: '100%', maxHeight: '520px', overflow: 'hidden' }}>
-            <Image
-              src={project.cover_url}
-              alt={project.title}
-              width={1400}
-              height={520}
-              style={{ width: '100%', height: '520px', objectFit: 'cover', display: 'block' }}
-            />
-          </div>
+      {/* HERO IMAGE */}
+      <div style={{height:'100vh',position:'relative',overflow:'hidden',paddingTop:0}}>
+        {allImages.length > 0 ? (
+          <Image
+            src={allImages[activeImg]}
+            alt={project.title}
+            fill
+            style={{objectFit:'cover'}}
+            priority
+          />
         ) : (
-          <div style={{
-            height: '420px',
-            background: `linear-gradient(135deg, ${project.color}22, ${project.color}08)`,
-            borderBottom: `1px solid ${project.color}33`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'Syne, sans-serif', fontWeight: 800,
-            fontSize: 'clamp(5rem, 15vw, 12rem)',
-            color: project.color + '30',
-          }}>
+          <div style={{width:'100%',height:'100%',background:`linear-gradient(135deg, ${project.color}18, ${project.color}08)`,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Syne,sans-serif',fontSize:'8rem',fontWeight:800,color:project.color+'22'}}>
             {project.title.charAt(0)}
           </div>
         )}
-      </div>
+        {/* Overlay gradient */}
+        <div style={{position:'absolute',inset:0,background:'linear-gradient(to bottom, transparent 40%, rgba(4,4,10,0.95) 100%)'}} />
 
-      {/* ── CONTENT ── */}
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '4rem 2rem 6rem' }}>
-
-        {/* Header */}
-        <div style={{ marginBottom: '3rem' }}>
-          <div style={{
-            display: 'inline-block',
-            fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase',
-            color: accentColor, border: `1px solid ${accentColor}44`,
-            borderRadius: '100px', padding: '0.3rem 0.8rem', marginBottom: '1.25rem',
-          }}>
+        {/* Project info over hero */}
+        <div style={{position:'absolute',bottom:'3rem',left:'3rem',right:'3rem',zIndex:2}}>
+          <p style={{fontSize:'0.65rem',letterSpacing:'0.2em',textTransform:'uppercase',color:CAT_COLOR[project.category]||'#8b5cf6',marginBottom:'0.75rem',display:'flex',alignItems:'center',gap:'0.5rem'}}>
+            <span style={{width:20,height:1,background:CAT_COLOR[project.category]||'#8b5cf6',display:'inline-block'}} />
             {project.category}
-          </div>
-          <h1 style={{
-            fontFamily: 'Syne, sans-serif', fontWeight: 800,
-            fontSize: 'clamp(2.2rem, 6vw, 4rem)', lineHeight: 1.1,
-            color: 'var(--off)', margin: 0,
-          }}>
+          </p>
+          <h1 style={{fontFamily:'Syne,sans-serif',fontSize:'clamp(2.5rem,7vw,5rem)',fontWeight:800,lineHeight:0.95,letterSpacing:'-0.04em',marginBottom:'1rem'}}>
             {project.title}
           </h1>
-          <div style={{ marginTop: '0.75rem', color: 'var(--muted)', fontSize: '0.8rem' }}>
-            {project.year}
+          <div style={{display:'flex',gap:'1rem',flexWrap:'wrap',alignItems:'center'}}>
+            <span style={{fontSize:'0.72rem',color:'#5a5a78',padding:'0.3rem 0.8rem',border:'1px solid rgba(255,255,255,0.08)',borderRadius:'100px'}}>{project.year}</span>
+            {project.client && <span style={{fontSize:'0.72rem',color:'#5a5a78',padding:'0.3rem 0.8rem',border:'1px solid rgba(255,255,255,0.08)',borderRadius:'100px'}}>Client: {project.client}</span>}
+            {project.role && <span style={{fontSize:'0.72rem',color:'#5a5a78',padding:'0.3rem 0.8rem',border:'1px solid rgba(255,255,255,0.08)',borderRadius:'100px'}}>{project.role}</span>}
+            {project.tags?.map((t:string) => (
+              <span key={t} style={{fontSize:'0.65rem',color:'#5a5a78',padding:'0.25rem 0.7rem',border:'1px solid rgba(255,255,255,0.06)',borderRadius:'100px'}}>{t}</span>
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* CONTENT */}
+      <div style={{maxWidth:1100,margin:'0 auto',padding:'5rem 3rem'}}>
 
         {/* Description */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: '1fr 280px', gap: '4rem', alignItems: 'start',
-        }}>
-          <div>
-            <p style={{
-              fontSize: '1rem', lineHeight: 1.9, color: 'rgba(237,237,245,0.75)',
-              margin: 0,
-            }}>
+        {project.description && (
+          <div style={{display:'grid',gridTemplateColumns:'1fr 2fr',gap:'4rem',marginBottom:'5rem',alignItems:'start'}}>
+            <div>
+              <p style={{fontSize:'0.6rem',letterSpacing:'0.2em',textTransform:'uppercase',color:'#8b5cf6',marginBottom:'1rem',display:'flex',alignItems:'center',gap:'0.5rem'}}>
+                <span style={{width:20,height:1,background:'#8b5cf6',display:'inline-block'}} />
+                À propos
+              </p>
+              <div style={{display:'flex',flexDirection:'column',gap:'0.75rem'}}>
+                {project.github_url && (
+                  <a href={project.github_url} target="_blank" rel="noreferrer" style={{display:'inline-flex',alignItems:'center',gap:'0.5rem',fontSize:'0.72rem',color:'#8b5cf6',textDecoration:'none',padding:'0.5rem 1rem',border:'1px solid rgba(139,92,246,0.3)',borderRadius:'100px',width:'fit-content'}}>
+                    GitHub →
+                  </a>
+                )}
+                {project.live_url && (
+                  <a href={project.live_url} target="_blank" rel="noreferrer" style={{display:'inline-flex',alignItems:'center',gap:'0.5rem',fontSize:'0.72rem',color:'#06b6d4',textDecoration:'none',padding:'0.5rem 1rem',border:'1px solid rgba(6,182,212,0.3)',borderRadius:'100px',width:'fit-content'}}>
+                    Voir le live →
+                  </a>
+                )}
+              </div>
+            </div>
+            <p style={{fontSize:'1.05rem',color:'#9090aa',lineHeight:1.9,fontWeight:300,fontStyle:'italic'}}>
               {project.description}
             </p>
-
-            {/* Tags */}
-            {project.tags?.length > 0 && (
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '2rem' }}>
-                {project.tags.map(t => (
-                  <span key={t} style={{
-                    fontSize: '0.65rem', padding: '0.3rem 0.8rem',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '100px', color: 'var(--muted)',
-                  }}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
+        )}
 
-          {/* Sidebar links */}
-          <div style={{
-            background: 'var(--bg2)', border: '1px solid rgba(255,255,255,0.06)',
-            borderRadius: '16px', padding: '1.5rem',
-            display: 'flex', flexDirection: 'column', gap: '0.75rem',
-          }}>
-            <div style={{ fontSize: '0.6rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '0.5rem' }}>
-              Liens
+        {/* GALLERY */}
+        {allImages.length > 1 && (
+          <div style={{marginBottom:'5rem'}}>
+            <p style={{fontSize:'0.6rem',letterSpacing:'0.2em',textTransform:'uppercase',color:'#8b5cf6',marginBottom:'2rem',display:'flex',alignItems:'center',gap:'0.5rem'}}>
+              <span style={{width:20,height:1,background:'#8b5cf6',display:'inline-block'}} />
+              Galerie
+            </p>
+
+            {/* Main viewer */}
+            <div style={{position:'relative',borderRadius:16,overflow:'hidden',marginBottom:'1rem',background:'#0e0e1a',border:'1px solid rgba(255,255,255,0.05)'}}>
+              <Image
+                src={allImages[activeImg]}
+                alt={`${project.title} ${activeImg+1}`}
+                width={1100}
+                height={700}
+                style={{width:'100%',height:'auto',display:'block',objectFit:'cover'}}
+              />
+              {/* Prev/Next */}
+              {allImages.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setActiveImg(i => (i-1+allImages.length)%allImages.length)}
+                    style={{position:'absolute',left:'1rem',top:'50%',transform:'translateY(-50%)',background:'rgba(4,4,10,0.8)',border:'1px solid rgba(255,255,255,0.1)',color:'#ededf5',width:44,height:44,borderRadius:'50%',cursor:'pointer',fontSize:'1rem',display:'flex',alignItems:'center',justifyContent:'center'}}
+                  >←</button>
+                  <button
+                    onClick={() => setActiveImg(i => (i+1)%allImages.length)}
+                    style={{position:'absolute',right:'1rem',top:'50%',transform:'translateY(-50%)',background:'rgba(4,4,10,0.8)',border:'1px solid rgba(255,255,255,0.1)',color:'#ededf5',width:44,height:44,borderRadius:'50%',cursor:'pointer',fontSize:'1rem',display:'flex',alignItems:'center',justifyContent:'center'}}
+                  >→</button>
+                  <div style={{position:'absolute',bottom:'1rem',right:'1rem',background:'rgba(4,4,10,0.8)',padding:'0.3rem 0.8rem',borderRadius:'100px',fontSize:'0.65rem',color:'#5a5a78'}}>
+                    {activeImg+1} / {allImages.length}
+                  </div>
+                </>
+              )}
             </div>
-            {project.github_url ? (
-              <a
-                href={project.github_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.6rem',
-                  padding: '0.7rem 1rem', borderRadius: '10px',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  color: 'var(--off)', textDecoration: 'none',
-                  fontSize: '0.78rem', fontFamily: 'Syne, sans-serif', fontWeight: 600,
-                  transition: 'all 0.2s',
-                  background: 'rgba(255,255,255,0.03)',
-                }}
-              >
-                <span style={{ fontSize: '1rem' }}>⌥</span> GitHub
-              </a>
-            ) : (
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.2)', padding: '0.5rem 0' }}>
-                Pas de dépôt GitHub
-              </div>
-            )}
-            {project.live_url ? (
-              <a
-                href={project.live_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '0.6rem',
-                  padding: '0.7rem 1rem', borderRadius: '10px',
-                  border: `1px solid ${accentColor}44`,
-                  color: accentColor, textDecoration: 'none',
-                  fontSize: '0.78rem', fontFamily: 'Syne, sans-serif', fontWeight: 600,
-                  transition: 'all 0.2s',
-                  background: `${accentColor}10`,
-                }}
-              >
-                <span>↗</span> Live Demo
-              </a>
-            ) : (
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.2)', padding: '0.5rem 0' }}>
-                Pas de démo en ligne
-              </div>
-            )}
-          </div>
-        </div>
 
-        {/* Back button */}
-        <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          <Link href="/#work" style={{
-            fontSize: '0.75rem', color: 'var(--muted)', textDecoration: 'none',
-            display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-            transition: 'color 0.2s',
-          }}>
-            ← Retour aux projets
+            {/* Thumbnails */}
+            <div style={{display:'flex',gap:'0.5rem',flexWrap:'wrap'}}>
+              {allImages.map((img:string, i:number) => (
+                <div
+                  key={i}
+                  onClick={() => setActiveImg(i)}
+                  style={{width:80,height:60,borderRadius:8,overflow:'hidden',cursor:'pointer',border:`2px solid ${activeImg===i ? '#8b5cf6' : 'rgba(255,255,255,0.06)'}`,transition:'border-color 0.2s',flexShrink:0}}
+                >
+                  <Image src={img} alt="" width={80} height={60} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Single image big display */}
+        {allImages.length === 1 && (
+          <div style={{borderRadius:16,overflow:'hidden',border:'1px solid rgba(255,255,255,0.05)',marginBottom:'5rem'}}>
+            <Image src={allImages[0]} alt={project.title} width={1100} height={700} style={{width:'100%',height:'auto',display:'block'}} />
+          </div>
+        )}
+
+        {/* Next project link */}
+        <div style={{textAlign:'center',paddingTop:'3rem',borderTop:'1px solid rgba(255,255,255,0.05)'}}>
+          <Link href="/" style={{display:'inline-flex',alignItems:'center',gap:'0.75rem',fontSize:'0.72rem',letterSpacing:'0.12em',textTransform:'uppercase',color:'#5a5a78',textDecoration:'none',transition:'color 0.2s'}}>
+            ← Voir tous les projets
           </Link>
         </div>
       </div>
