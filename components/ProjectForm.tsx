@@ -35,7 +35,7 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
     setUploading(true)
     const path = `covers/${Date.now()}.${file.name.split('.').pop()}`
     const { error } = await supabase.storage.from('portfolio').upload(path, file, { upsert:true })
-    if(error){ showToast('Erreur upload',true); setUploading(false); return }
+    if(error){ console.error('Storage upload error:', error); showToast(error.message || 'Erreur upload', true); setUploading(false); return }
     const { data } = supabase.storage.from('portfolio').getPublicUrl(path)
     setCoverUrl(data.publicUrl)
     setUploading(false)
@@ -57,13 +57,13 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
     }
     if(isEdit && initial?.id){
       const { error } = await supabase.from('projects').update(payload).eq('id',initial.id)
-      if(error){ showToast('Erreur',true); setSaving(false); return }
+      if(error){ console.error('Supabase update error:', error); showToast(error.message || 'Erreur de mise à jour', true); setSaving(false); return }
       showToast('Mis à jour ✓')
     } else {
       const { data:last } = await supabase.from('projects').select('order_index').order('order_index',{ascending:false}).limit(1)
       const order_index = last?.[0]?.order_index != null ? last[0].order_index+1 : 0
       const { error } = await supabase.from('projects').insert({...payload,order_index})
-      if(error){ showToast('Erreur',true); setSaving(false); return }
+      if(error){ console.error('Supabase insert error:', error); showToast(error.message || 'Erreur de création', true); setSaving(false); return }
       showToast('Projet publié ✓')
     }
     setSaving(false)

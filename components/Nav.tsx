@@ -9,10 +9,17 @@ const links = [
 ]
 
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false)
-  const [active,   setActive]   = useState('')
+  const [scrolled,  setScrolled]  = useState(false)
+  const [active,    setActive]    = useState('')
+  const [menuOpen,  setMenuOpen]  = useState(false)
+  const [theme,     setTheme]     = useState<'dark'|'light'>('dark')
 
   useEffect(() => {
+    const stored = localStorage.getItem('theme') as 'dark'|'light' | null
+    if (stored) {
+      setTheme(stored)
+      document.documentElement.setAttribute('data-theme', stored)
+    }
     const onScroll = () => {
       setScrolled(window.scrollY > 60)
       const sections = ['about','skills','work','contact']
@@ -29,21 +36,64 @@ export default function Nav() {
 
   const goto = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    setMenuOpen(false)
+  }
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.setAttribute('data-theme', next)
+    localStorage.setItem('theme', next)
   }
 
   return (
-    <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
-      <Link href="/" className="nav-logo">AYMANE AMRI</Link>
-      <div className="nav-links">
-        {links.map(l => (
+    <>
+      <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
+        <Link href="/" className="nav-logo">AYMANE AMRI</Link>
+
+        <div className="nav-links">
+          {links.map(l => (
+            <button
+              key={l.label}
+              className={`nav-link ${active === l.href.slice(1) ? 'active' : ''}`}
+              onClick={() => goto(l.href.slice(1))}
+            >{l.label}</button>
+          ))}
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme" title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}>
+            {theme === 'dark' ? '☀' : '☽'}
+          </button>
+          <Link href="/admin" className="nav-cta">Admin</Link>
+        </div>
+
+        <div className="nav-right-mobile">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === 'dark' ? '☀' : '☽'}
+          </button>
           <button
-            key={l.label}
-            className={`nav-link ${active === l.href.slice(1) ? 'active' : ''}`}
-            onClick={() => goto(l.href.slice(1))}
-          >{l.label}</button>
-        ))}
-        <Link href="/admin" className="nav-cta">Admin</Link>
-      </div>
-    </nav>
+            className="nav-hamburger"
+            onClick={() => setMenuOpen(o => !o)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+          >
+            <span className={menuOpen ? 'open' : ''} />
+            <span className={menuOpen ? 'open' : ''} />
+            <span className={menuOpen ? 'open' : ''} />
+          </button>
+        </div>
+      </nav>
+
+      {menuOpen && (
+        <div className="nav-mobile">
+          {links.map(l => (
+            <button
+              key={l.label}
+              className="nav-mobile-link"
+              onClick={() => goto(l.href.slice(1))}
+            >{l.label}</button>
+          ))}
+          <Link href="/admin" className="nav-mobile-link" onClick={() => setMenuOpen(false)}>Admin</Link>
+        </div>
+      )}
+    </>
   )
 }
