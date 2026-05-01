@@ -11,12 +11,10 @@ const HeroScene  = dynamic(() => import('@/components/HeroScene'),  { ssr: false
 const AboutScene = dynamic(() => import('@/components/AboutScene'), { ssr: false })
 
 const SKILLS = [
-  { num:'01', name:'Direction Artistique', desc:'Systèmes visuels, campagnes, identités. Je définis l\'ADN visuel des marques.', pct:92, color:'p', tools:['Photoshop','Illustrator','InDesign','Figma'] },
-  { num:'02', name:'Creative Development',  desc:'Interfaces qui respirent. Code créatif, WebGL, animations qui racontent.', pct:88, color:'c', tools:['React','Next.js','Three.js','GSAP','WebGL'] },
-  { num:'03', name:'UI / UX Design',        desc:'Expériences digitales pensées pour l\'humain. Du wireframe au produit final.', pct:90, color:'p', tools:['Figma','Framer','Prototyping','Design System'] },
-  { num:'04', name:'Motion Design',         desc:'Marques en mouvement. Animation 2D/3D, motion graphics, expériences immersives.', pct:82, color:'y', tools:['After Effects','Blender','Lottie','Cinema 4D'] },
-  { num:'05', name:'Identité Visuelle',     desc:'De zéro à une marque complète. Logo, charte graphique, univers de marque.', pct:94, color:'c', tools:['Branding','Logo','Charte','Packaging'] },
-  { num:'06', name:'3D & Spatial Design',   desc:'Modélisation, scènes interactives, expériences immersives sur le web.', pct:75, color:'y', tools:['Blender','Three.js','R3F','Spline'] },
+  { num:'01', name:'UX/UI Design',           desc:'Création d\'interfaces modernes, fluides et pensées pour l\'utilisateur.', pct:90, color:'p', tools:['Figma','Framer','Prototyping','Design System'] },
+  { num:'02', name:'Développement Web',      desc:'Développement de sites modernes alliant performance, esthétique et expérience interactive.', pct:88, color:'c', tools:['React','Next.js','GSAP','Three.js'] },
+  { num:'03', name:'Photographie & Visuel',  desc:'Création de contenus visuels capables de renforcer une identité digitale forte.', pct:85, color:'y', tools:['Lightroom','Photoshop','Capture One'] },
+  { num:'04', name:'Création Multimédia',    desc:'Conception d\'expériences digitales mêlant image, design et narration visuelle.', pct:82, color:'p', tools:['After Effects','Blender','Premiere'] },
 ]
 
 const CAT_COLOR: Record<string, string> = {
