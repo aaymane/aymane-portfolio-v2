@@ -21,13 +21,15 @@
   --r:     3px;
 }
 
-html { scroll-behavior: smooth; overflow-x: hidden; }
+html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
 
 body {
   font-family: 'Inter', sans-serif;
   background: var(--bg);
   color: var(--off);
   overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
   transition: background-color 0.5s ease, color 0.35s ease;
 }
 
@@ -136,6 +138,8 @@ button { cursor: pointer; }
   z-index: 2;
   padding: 0 3rem;
   max-width: 760px;
+  width: 100%;
+  box-sizing: border-box;
 }
 .hero-eyebrow {
   display: flex;
@@ -169,6 +173,9 @@ button { cursor: pointer; }
   opacity: 0;
   transform: translateY(30px);
   animation: fadeUp 0.9s 0.5s forwards;
+  overflow: visible;
+  max-width: 100%;
+  width: 100%;
 }
 .hero-title .solid { color: var(--off); display: block; }
 .hero-title .grad {
