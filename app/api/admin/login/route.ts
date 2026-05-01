@@ -1,27 +1,21 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 
-export async function POST(request: NextRequest) {
-  const { username, password } = await request.json()
+export async function POST(req: Request) {
+  const { username, password } = await req.json()
 
-  const validUser = process.env.ADMIN_USERNAME
-  const validPass = process.env.ADMIN_PASSWORD
-  const token     = process.env.ADMIN_TOKEN
+  const validUser = process.env.ADMIN_USERNAME || 'admin'
+  const validPass = process.env.ADMIN_PASSWORD || 'admin'
 
-  if (!validUser || !validPass || !token) {
-    return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 })
+  if (username === validUser && password === validPass) {
+    const res = NextResponse.json({ ok: true })
+    res.cookies.set('admin_auth', 'true', {
+      httpOnly: true,
+      secure: true,
+      maxAge: 60 * 60 * 24 * 7,
+      path: '/',
+    })
+    return res
   }
 
-  if (username !== validUser || password !== validPass) {
-    return NextResponse.json({ error: 'Identifiants incorrects' }, { status: 401 })
-  }
-
-  const res = NextResponse.json({ success: true })
-  res.cookies.set('admin_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/',
-  })
-  return res
+  return NextResponse.json({ error: 'Identifiants incorrects' }, { status: 401 })
 }
