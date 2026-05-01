@@ -6,14 +6,16 @@ import { Project } from '@/lib/types'
 import ProjectForm from '@/components/ProjectForm'
 import AdminNav from '@/components/AdminNav'
 
-export default function EditPage({ params }: { params: { id: string } }) {
+export default function EditPage({ params }: { params: Promise<{ id: string }> }) {
   const [project, setProject] = useState<Project|null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    supabase.from('projects').select('*').eq('id',params.id).single()
-      .then(({ data }) => { setProject(data); setLoading(false) })
-  }, [params.id])
+    params.then(({ id }) => {
+      supabase.from('projects').select('*').eq('id', id).single()
+        .then(({ data }) => { setProject(data); setLoading(false) })
+    })
+  }, [params])
 
   return (
     <>
