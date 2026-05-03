@@ -21,6 +21,8 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
     ...(initial?.cover_url ? [initial.cover_url] : []),
     ...((initial as any)?.images || []),
   ])
+  const [githubUrl, setGithubUrl] = useState(initial?.github_url || '')
+  const [liveUrl,   setLiveUrl]   = useState(initial?.live_url   || '')
   const [urlInput, setUrlInput] = useState('')
   const [uploading,setUploading]= useState(false)
   const [saving,   setSaving]   = useState(false)
@@ -79,6 +81,8 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
       color,
       cover_url: images[0] || null,
       images: images.slice(1),
+      github_url: githubUrl.trim() || null,
+      live_url: liveUrl.trim() || null,
     }
     if (isEdit && initial?.id) {
       const { error } = await supabase.from('projects').update(payload).eq('id', initial.id)
@@ -117,6 +121,14 @@ export default function ProjectForm({ initial, isEdit }: { initial?: Partial<Pro
           <div className="form-group">
             <label className="form-label">Tags (virgule)</label>
             <input className="form-input" value={tags} onChange={e=>setTags(e.target.value)} placeholder="Branding, Print..." />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Lien live</label>
+            <input className="form-input" value={liveUrl} onChange={e=>setLiveUrl(e.target.value)} placeholder="https://..." />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Lien GitHub</label>
+            <input className="form-input" value={githubUrl} onChange={e=>setGithubUrl(e.target.value)} placeholder="https://github.com/..." />
           </div>
           <div className="form-group full">
             <label className="form-label">Description</label>
