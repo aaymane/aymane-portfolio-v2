@@ -40,13 +40,13 @@ export async function generateMetadata(
       authors: ['Aymane Amri'],
       images: project.cover_url
         ? [{ url: project.cover_url, width: 1200, height: 630, alt: project.title }]
-        : [{ url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'Aymane Amri' }],
+        : [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Aymane Amri' }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: project.cover_url ? [project.cover_url] : [`${SITE_URL}/og-image.jpg`],
+      images: project.cover_url ? [project.cover_url] : [`${SITE_URL}/og-image.png`],
     },
   }
 }
