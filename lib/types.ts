@@ -14,3 +14,17 @@ export interface Project {
   order_index: number
   created_at: string
 }
+
+export interface Profile {
+  id?: number
+  name: string
+  title: string
+  bio: string
+  email: string
+  location: string
+  instagram_url: string
+  behance_url: string
+  linkedin_url: string
+  github_url: string
+  updated_at?: string
+}

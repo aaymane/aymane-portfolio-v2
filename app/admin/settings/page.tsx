@@ -1,11 +1,57 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import AdminNav from '@/components/AdminNav'
+import { Profile } from '@/lib/types'
+
+const EMPTY: Profile = {
+  name: '',
+  title: '',
+  bio: '',
+  email: '',
+  location: '',
+  instagram_url: '',
+  behance_url: '',
+  linkedin_url: '',
+  github_url: '',
+}
 
 export default function SettingsPage() {
-  const [saved, setSaved] = useState(false)
-  const save = () => { setSaved(true); setTimeout(()=>setSaved(false),2000) }
+  const [form, setForm] = useState<Profile>(EMPTY)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle')
+
+  useEffect(() => {
+    fetch('/api/profile')
+      .then(r => r.json())
+      .then(data => {
+        if (data && !data.error) setForm({ ...EMPTY, ...data })
+      })
+      .finally(() => setLoading(false))
+  }, [])
+
+  const set = (field: keyof Profile) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm(prev => ({ ...prev, [field]: e.target.value }))
+
+  async function save() {
+    setSaving(true)
+    setStatus('idle')
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) throw new Error()
+      setStatus('saved')
+      setTimeout(() => setStatus('idle'), 2500)
+    } catch {
+      setStatus('error')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <>
@@ -22,25 +68,76 @@ export default function SettingsPage() {
         </aside>
         <main className="admin-main">
           <div className="admin-header">
-            <div><div className="admin-title">Mes informations</div><div className="admin-sub">Profil public</div></div>
-          </div>
-          <div className="form-card">
-            <div className="form-section">Profil</div>
-            <div className="form-grid">
-              <div className="form-group"><label className="form-label">Nom</label><input className="form-input" defaultValue="Aymane Amri" /></div>
-              <div className="form-group"><label className="form-label">Titre</label><input className="form-input" defaultValue="Art Director & Creative Developer" /></div>
-              <div className="form-group full"><label className="form-label">Bio</label><textarea className="form-input" defaultValue="Je crée des expériences visuelles et numériques à la frontière du design et du code." /></div>
-              <div className="form-group"><label className="form-label">Email</label><input className="form-input" type="email" placeholder="hello@aymane.com" /></div>
-              <div className="form-group"><label className="form-label">Localisation</label><input className="form-input" defaultValue="Paris, France" /></div>
-              <div className="form-group"><label className="form-label">Instagram</label><input className="form-input" placeholder="@aymane.amri" /></div>
-              <div className="form-group"><label className="form-label">Behance</label><input className="form-input" placeholder="behance.net/..." /></div>
-              <div className="form-group"><label className="form-label">LinkedIn</label><input className="form-input" placeholder="linkedin.com/in/..." /></div>
-              <div className="form-group"><label className="form-label">GitHub</label><input className="form-input" placeholder="github.com/..." /></div>
+            <div>
+              <div className="admin-title">Mes informations</div>
+              <div className="admin-sub">Profil public</div>
             </div>
           </div>
-          <div className="form-actions">
-            <button className="btn btn-acid" onClick={save}>{saved?'Enregistré ✓':'Enregistrer →'}</button>
-          </div>
+
+          {loading ? (
+            <div style={{ padding: '2rem', color: 'var(--muted)' }}>Chargement…</div>
+          ) : (
+            <>
+              <div className="form-card">
+                <div className="form-section">Profil</div>
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label className="form-label">Nom</label>
+                    <input className="form-input" value={form.name} onChange={set('name')} placeholder="Aymane Amri" />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Titre</label>
+                    <input className="form-input" value={form.title} onChange={set('title')} placeholder="Art Director & Creative Developer" />
+                  </div>
+                  <div className="form-group full">
+                    <label className="form-label">Bio</label>
+                    <textarea className="form-input" value={form.bio} onChange={set('bio')} rows={3} placeholder="Je crée des expériences visuelles…" />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Email</label>
+                    <input className="form-input" type="email" value={form.email} onChange={set('email')} placeholder="hello@aymane.com" />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Localisation</label>
+                    <input className="form-input" value={form.location} onChange={set('location')} placeholder="Paris, France" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-card" style={{ marginTop: '1.5rem' }}>
+                <div className="form-section">Réseaux sociaux</div>
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label className="form-label">Instagram</label>
+                    <input className="form-input" value={form.instagram_url} onChange={set('instagram_url')} placeholder="https://instagram.com/..." />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Behance</label>
+                    <input className="form-input" value={form.behance_url} onChange={set('behance_url')} placeholder="https://behance.net/..." />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">LinkedIn</label>
+                    <input className="form-input" value={form.linkedin_url} onChange={set('linkedin_url')} placeholder="https://linkedin.com/in/..." />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">GitHub</label>
+                    <input className="form-input" value={form.github_url} onChange={set('github_url')} placeholder="https://github.com/..." />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-actions">
+                {status === 'error' && (
+                  <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>
+                    Erreur — vérifie ta connexion Supabase.
+                  </span>
+                )}
+                <button className="btn btn-acid" onClick={save} disabled={saving}>
+                  {saving ? 'Enregistrement…' : status === 'saved' ? 'Enregistré ✓' : 'Enregistrer →'}
+                </button>
+              </div>
+            </>
+          )}
         </main>
       </div>
     </>
