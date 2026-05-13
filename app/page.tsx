@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import { supabase } from '@/lib/supabase'
-import { Project } from '@/lib/types'
+import { Project, Profile } from '@/lib/types'
 
 const HeroScene  = dynamic(() => import('@/components/HeroScene'),  { ssr: false })
 const AboutScene = dynamic(() => import('@/components/AboutScene'), { ssr: false })
@@ -38,13 +38,18 @@ const DEMO_PROJECTS: Project[] = [
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>(DEMO_PROJECTS)
   const [filter,   setFilter]   = useState('all')
+  const [profile,  setProfile]  = useState<Profile | null>(null)
   const skillsRef = useRef<HTMLDivElement>(null)
   const [barsTriggered, setBarsTriggered] = useState(false)
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase.from('projects').select('*').order('order_index')
-      if (data && data.length > 0) setProjects(data)
+      const [{ data: proj }, { data: prof }] = await Promise.all([
+        supabase.from('projects').select('*').order('order_index'),
+        supabase.from('profile').select('*').single(),
+      ])
+      if (proj && proj.length > 0) setProjects(proj)
+      if (prof) setProfile(prof)
     }
     load()
   }, [])
@@ -249,8 +254,22 @@ export default function Home() {
               Tu as un projet en tête ? Je suis disponible pour des collaborations, missions freelance et projets créatifs ambitieux.
             </p>
             <div style={{ display:'flex', gap:'0.75rem', marginTop:'2rem', flexWrap:'wrap' }}>
-              {['Instagram','Behance','LinkedIn','GitHub'].map(s => (
-                <button key={s} className="btn-ghost-round" style={{ fontSize:'0.65rem', padding:'0.5rem 1.2rem' }}>{s}</button>
+              {[
+                { label: 'Instagram', url: profile?.instagram_url },
+                { label: 'Behance',   url: profile?.behance_url },
+                { label: 'LinkedIn',  url: profile?.linkedin_url },
+                { label: 'GitHub',    url: profile?.github_url },
+              ].filter(s => s.url).map(s => (
+                <a
+                  key={s.label}
+                  href={s.url!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost-round"
+                  style={{ fontSize:'0.65rem', padding:'0.5rem 1.2rem', textDecoration:'none' }}
+                >
+                  {s.label}
+                </a>
               ))}
             </div>
           </div>
