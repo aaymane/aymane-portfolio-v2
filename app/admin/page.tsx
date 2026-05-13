@@ -36,6 +36,26 @@ export default function AdminPage() {
     showToast('Supprimé')
   }
 
+  async function move(index: number, dir: -1 | 1) {
+    const newList = [...projects]
+    const target = index + dir
+    if (target < 0 || target >= newList.length) return
+
+    // swap in local state
+    ;[newList[index], newList[target]] = [newList[target], newList[index]]
+
+    // reassign order_index sequentially
+    const updated = newList.map((p, i) => ({ ...p, order_index: i }))
+    setProjects(updated)
+
+    // persist both swapped rows in Supabase
+    await Promise.all([
+      supabase.from('projects').update({ order_index: updated[index].order_index }).eq('id', updated[index].id),
+      supabase.from('projects').update({ order_index: updated[target].order_index }).eq('id', updated[target].id),
+    ])
+    showToast('Ordre mis à jour ✓')
+  }
+
   return (
     <>
       <AdminNav />
@@ -80,6 +100,11 @@ export default function AdminPage() {
                     <div className="row-meta">{p.year} · {p.description?.substring(0,55)}...</div>
                   </div>
                   <span className={`cat-pill ${CAT_CLASS[p.category]||'cat-da'}`}>{p.category}</span>
+                  <div className="row-order">
+                    <button className="order-btn" onClick={()=>move(projects.indexOf(p), -1)} disabled={projects.indexOf(p)===0} title="Monter">↑</button>
+                    <span className="order-num">{projects.indexOf(p)+1}</span>
+                    <button className="order-btn" onClick={()=>move(projects.indexOf(p), 1)} disabled={projects.indexOf(p)===projects.length-1} title="Descendre">↓</button>
+                  </div>
                   <div className="row-actions">
                     <Link href={`/admin/edit/${p.id}`} className="btn btn-ghost btn-sm">Éditer</Link>
                     <button className="btn-danger" onClick={()=>del(p.id,p.title)}>Supprimer</button>
