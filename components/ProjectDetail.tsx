@@ -261,6 +261,61 @@ export default function ProjectDetail() {
           .wp-hero-info { padding: 1rem; }
           .wp-thumb { width: 44px; height: 44px; }
         }
+
+        [data-theme="light"] .wp-loading {
+          background: #f8f8ff; color: #5a5a78;
+        }
+        [data-theme="light"] .wp-page {
+          background: #f8f8ff; color: #1a1a2e;
+        }
+        [data-theme="light"] .wp-nav {
+          background: rgba(248,248,255,0.92);
+          border-bottom-color: rgba(109,40,217,0.12);
+        }
+        [data-theme="light"] .wp-back-btn {
+          background: rgba(0,0,0,0.04);
+          border-color: rgba(0,0,0,0.12);
+          color: #1a1a2e;
+        }
+        [data-theme="light"] .wp-hero { background: #eeeef8; }
+        [data-theme="light"] .wp-hero-overlay {
+          background: linear-gradient(to bottom, transparent 35%, rgba(248,248,255,0.97) 100%);
+        }
+        [data-theme="light"] .wp-hero-title { color: #1a1a2e; }
+        [data-theme="light"] .wp-meta-pill {
+          border-color: rgba(0,0,0,0.1); color: #5a5a78;
+        }
+        [data-theme="light"] .wp-desc-text { color: #5a5a78; }
+        [data-theme="light"] .wp-carousel {
+          background: #eeeef8; border-color: rgba(0,0,0,0.08);
+        }
+        [data-theme="light"] .wp-carousel-btn {
+          background: rgba(248,248,255,0.85);
+          border-color: rgba(0,0,0,0.12);
+          color: #1a1a2e;
+        }
+        [data-theme="light"] .wp-carousel-btn:hover {
+          background: rgba(109,40,217,0.15);
+          border-color: rgba(139,92,246,0.4);
+        }
+        [data-theme="light"] .wp-carousel-counter {
+          background: rgba(248,248,255,0.85); color: #7070a0;
+        }
+        [data-theme="light"] .wp-dot { background: rgba(0,0,0,0.2); }
+        [data-theme="light"] .wp-dot.active { background: #1a1a2e; }
+        [data-theme="light"] .wp-single-img {
+          background: #eeeef8; border-color: rgba(0,0,0,0.06);
+        }
+        [data-theme="light"] .wp-footer { border-top-color: rgba(0,0,0,0.08); }
+        [data-theme="light"] .wp-back-link { color: #5a5a78; }
+        [data-theme="light"] .wp-back-link:hover { color: #1a1a2e; }
+
+        @media (max-width: 768px) {
+          [data-theme="light"] .wp-hero-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(248,248,255,0.95) 100%);
+          }
+          [data-theme="light"] .wp-hero-info { background: #f8f8ff; }
+        }
       `}</style>
 
       <div className="wp-page">
