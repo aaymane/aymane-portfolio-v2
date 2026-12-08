@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "echo 'Site statique : rien à construire'",
+  "outputDirectory": ".",
+  "headers": [
+    {"source": "/(fonts|media|cases|dalili-app)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
+  ]
+}

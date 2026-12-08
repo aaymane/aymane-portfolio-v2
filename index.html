@@ -1,0 +1,203 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#062a20"><meta name="color-scheme" content="dark"><title>Aymane Amri — Marketing digital et projet web</title><meta name="description" content="Portfolio d’Aymane Amri. Dalili, création de contenu et projets graphiques. Recherche d’alternance en France."><link rel="icon" href="media/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://aymane-portfolio-v2.vercel.app/"><meta name="google-site-verification" content="eGn3rXUubvAtWmHXKi_hHSTr5gHRQp1ZUtwdUZXJ-Xc"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:url" content="https://aymane-portfolio-v2.vercel.app/"><meta property="og:title" content="Aymane Amri — Marketing digital et projet web"><meta property="og:description" content="Portfolio d’Aymane Amri. Dalili, création de contenu et projets graphiques. Recherche d’alternance en France."><meta property="og:image" content="https://aymane-portfolio-v2.vercel.app/media/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro');setTimeout(()=>document.documentElement.classList.remove('intro'),4500)}</script><script>/* préchargement des polices, seulement servi en http (en file:// la règle CORS le refuse) */if(location.protocol!=='file:')['archivo','geist'].forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href='fonts/'+f+'.woff2';document.head.append(l)})</script><link rel="preload" href="media/accueil/personne.webp" as="image" fetchpriority="high"><style>
+/* ===== Vernissage — de l’heure bleue à la nuit du musée ===== */
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--encre:#03140e;--velours:#06201a;--prune:#0b2c22;--nuage:#f3f2e8;--papier:#f6f5ec;--pierre:#8fa99f;--orchidee:#9bd4c4;--aube:#d6efe4;--vert:#062a20;--accent:var(--orchidee);
+ --filet:rgba(243,242,232,.13);--pad:clamp(20px,4.4vw,80px);--navh:76px;--ease:cubic-bezier(.2,.7,.1,1);--out:cubic-bezier(.16,1,.3,1);
+ --serif:Archivo,'Helvetica Neue',Arial,sans-serif;--sans:Geist,'Helvetica Neue',Arial,sans-serif;--mono:Archivo,'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-padding-top:var(--navh);-webkit-text-size-adjust:100%;background:var(--encre)}
+body{margin:0;background:var(--encre);color:var(--nuage);font:400 16.5px/1.55 var(--sans);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:var(--orchidee);color:var(--encre)}
+a{color:inherit;text-underline-offset:5px;text-decoration-thickness:1px}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer;color:inherit}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--orchidee);outline-offset:4px;border-radius:2px}
+h1,h2,h3,p{margin:0}p{max-width:60ch}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;background:var(--nuage);color:var(--encre);padding:10px 16px;border-radius:99px;font-weight:600;text-decoration:none}.skip:focus{top:10px}
+small,.tag,.mono{font:600 10.5px/1.5 var(--mono);font-stretch:112%;letter-spacing:.12em;text-transform:uppercase}
+i,em{font-style:italic}
+
+/* navigation : étiquettes blanches, lettres qui roulent au survol */
+nav.top{position:fixed;inset:0 0 auto;height:var(--navh);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px var(--pad) 0;z-index:30;pointer-events:none}
+nav.top>*{pointer-events:auto}
+nav.top .grp{display:flex;gap:8px}
+.etq{position:relative;display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:2px;background:#f3f2e8;color:#0a0b0a;font:600 14.5px/1 var(--sans);letter-spacing:-.015em;text-decoration:none;box-shadow:0 1px 0 rgba(0,0,0,.12),0 8px 24px rgba(0,20,14,.12);transition:background .4s var(--ease),color .4s var(--ease)}
+.etq:hover{background:#fff}.etq.cv{background:#0a0b0a;color:#f3f2e8;box-shadow:inset 0 0 0 1px rgba(243,242,232,.35)}.etq.cv:hover{background:#1d1f1d}
+.roll{display:inline-flex;overflow:hidden;line-height:1.25;height:1.25em}
+.roll i{display:block;font-style:normal;white-space:pre;text-shadow:0 1.25em currentColor;transition:transform .55s var(--out);transition-delay:calc(var(--k) * 16ms)}
+.etq:hover .roll i,.etq:focus-visible .roll i{transform:translateY(-1.25em)}
+/* boutons */
+.cta{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:0 8px 0 22px;border-radius:99px;background:var(--nuage);color:var(--encre);text-decoration:none;font-weight:500;font-size:14.5px;border:0;overflow:hidden;isolation:isolate;transition:color .45s var(--ease)}
+.cta:before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--aube);transform:translateY(101%);transition:transform .55s var(--out);z-index:-1}
+.cta:hover:before{transform:none}
+.cta .ar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--encre);color:var(--nuage);font-size:14px;transition:transform .55s var(--out)}
+.cta:hover .ar{transform:rotate(-45deg)}
+.link{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-size:14.5px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/100% 1px no-repeat;transition:background-size .5s var(--out)}
+.link:hover{background-size:0 1px;background-position:100% calc(100% - 9px)}
+
+/* ===== Scène : accueil, chiffres, arche, galerie ===== */
+#museum{background:var(--encre);color:var(--nuage);position:relative}
+.room{position:relative;overflow:hidden;isolation:isolate;background:var(--encre)}
+.live .room{position:sticky;top:0;height:100vh;height:100svh;min-height:420px}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1}.live #scene{display:block}
+/* barre de progression et voile : éléments dédiés, réglés à chaque image sans recalculer le style de toute la salle */
+.prog,.vig{display:none}.live .prog{display:block;position:absolute;bottom:0;left:0;height:1px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--aube),var(--orchidee));z-index:8;will-change:transform}
+.live .vig{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(1,12,8,.6));opacity:0;will-change:opacity}
+
+/* ===== Accueil « vert » : chaque élément de la référence est un calque indépendant ===== */
+.opening{position:relative;min-height:100svh;overflow:hidden;background:#062a20;color:#f3f2e8;isolation:isolate}
+.live .opening{position:absolute;inset:0;min-height:0;z-index:3;background:transparent}
+.fond{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#072f25 0%,#00261d 12%,#033025 25%,#144a3c 37%,#326e5e 50%,#599786 62%,#80bdab 75%,#9bd4c4 87%,#9bd1c3 100%);will-change:opacity}
+.fond i{position:absolute;inset:0;display:block}
+.fond .lum{background:radial-gradient(46% 44% at 53% 98%,rgba(212,244,234,.62),rgba(212,244,234,0) 72%),radial-gradient(34% 30% at 52% 40%,rgba(60,140,112,.32),rgba(60,140,112,0) 70%);will-change:opacity,transform}
+.fond .grain{opacity:.1;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fond .nuit{background:radial-gradient(70% 64% at 50% 52%,#0a2a1f,#03140e 72%);opacity:0;will-change:opacity}
+/* nom monumental : une ligne masquée par mot, une lettre par élément */
+.nom{position:absolute;left:0;right:0;top:var(--nom-top,8vh);z-index:1;margin:0;display:flex;justify-content:center;gap:.2em;font:900 var(--nom-fs,13.6vw)/.78 Archivo,'Helvetica Neue',Arial,sans-serif;font-stretch:76%;letter-spacing:-.035em;color:#f3f2e8;white-space:nowrap;pointer-events:none;user-select:none}
+.nom .mot{display:block;will-change:transform,opacity}
+.nom .masque{display:flex;overflow:hidden;padding:.07em .03em .01em;margin:-.07em -.03em -.01em}
+.nom i{display:block;font-style:normal}
+.ecriture{position:absolute;z-index:2;left:var(--ec-x,4%);top:var(--ec-y,26%);width:var(--ec-w,26%);pointer-events:none;will-change:transform,opacity}
+.ecriture .trace{filter:drop-shadow(0 .5vw .7vw rgba(0,28,20,.38))}
+.ecriture img{display:block;width:100%;height:auto}
+/* portrait et bureau : posés dans une boîte aux proportions de la référence, ancrée en bas */
+.compo{position:absolute;left:50%;bottom:0;z-index:3;width:max(100%,calc(100svh * 1.7768));aspect-ratio:1672/941;transform:translateX(-50%);pointer-events:none}
+.compo img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.bureau{position:absolute;left:0;top:57.7%;width:38.16%;will-change:transform,opacity}
+.personne{position:absolute;left:30.2%;top:2.44%;width:45.4%;transform-origin:50% 0;will-change:transform,opacity}
+.nom .par{display:block}.personne .par,.bureau .par,.nom .par{will-change:transform}.personne .int{position:relative}
+/* ouverture : états de départ posés avant le premier affichage (classe ajoutée dans l’en-tête) */
+.intro .fond,.intro .nom i,.intro .personne .int,.intro .bureau .int,.intro .ecriture .trace,.intro nav.top,.intro .badge2d,.intro .hint{opacity:0}
+.personne .sil{position:absolute;left:0;top:0;filter:brightness(.06) saturate(0);opacity:0;will-change:opacity}
+.aura{position:absolute;left:34%;top:-6%;width:38%;height:92%;background:radial-gradient(closest-side,rgba(246,232,218,.5),rgba(155,212,196,.18) 55%,transparent);opacity:0;will-change:opacity}
+/* badge 3D : canvas sur toute la scène (rendu à la demande), lien du CV posé sur la carte */
+#badge{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
+.badge3d #badge{display:block}
+.badgecv{position:absolute;left:0;top:0;z-index:5;display:none;width:var(--bw,0);height:var(--bh,0);transform:translate3d(var(--bx,-999px),var(--by,0),0);border-radius:12px;cursor:grab;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.badge3d .badgecv{display:block}.badgecv.tient{cursor:grabbing}
+.badgecv:focus-visible{outline:2px solid #f3f2e8;outline-offset:6px}
+/* repli léger (sans WebGL, mouvement réduit, appareils modestes) : badge en HTML */
+.badge2d{position:absolute;z-index:4;left:var(--b2x,77%);top:0;width:var(--b2w,17.5vw);transform-origin:50% 0;pointer-events:none}
+.badge3d .badge2d{display:none}
+.badge2d .cordon{display:block;width:17%;height:var(--b2c,32vh);margin:0 auto;background:repeating-linear-gradient(0deg,#e9e9ee 0 2px,#d7d7de 2px 3px);box-shadow:inset 3px 0 4px rgba(0,0,0,.12),inset -3px 0 4px rgba(0,0,0,.12)}
+.badge2d .attache{display:block;width:11%;height:5.5vw;margin:-2px auto 0;border:3px solid #cfd3d8;border-radius:40% 40% 50% 50%;background:linear-gradient(90deg,#9aa1a9,#f4f6f8 45%,#8d949c)}
+.badge2d .carte{position:relative;display:block;padding:24% 6% 6%;border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.18));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 18px 40px rgba(0,30,20,.28),inset 0 0 0 6px rgba(255,255,255,.12)}
+.badge2d .carte:before,.badge2d .carte:after{content:'';position:absolute;top:6%;width:9%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.8)}.badge2d .carte:before{left:14%}.badge2d .carte:after{right:14%}
+.badge2d img{display:block;width:100%;height:auto;border-radius:3px}
+/* cartel de l’œuvre et plan de salle */
+.caption{position:absolute;right:var(--pad);bottom:13%;width:min(31vw,470px);z-index:6;pointer-events:none;opacity:0;display:none}.live .caption{display:block}
+.caption:before{content:'';position:absolute;inset:-22vh -6vw -14vh -10vw;background:radial-gradient(closest-side,rgba(2,15,10,.78),rgba(2,15,10,.42) 55%,transparent);z-index:-1}
+.caption small{display:flex;align-items:center;gap:14px;color:rgba(240,238,233,.7)}.caption small:after{content:'';flex:1;max-width:120px;height:1px;background:rgba(240,238,233,.35)}
+.caption b{display:block;font:400 clamp(44px,5.4vw,104px)/.92 var(--serif);letter-spacing:-.03em;margin:16px 0 12px;color:var(--nuage);text-wrap:balance}
+.caption span{display:block;font-size:15px;color:rgba(240,238,233,.82)}
+.caption q{display:block;margin:12px 0 0;font:italic 400 clamp(19px,1.55vw,26px)/1.25 var(--serif);color:var(--accent);quotes:'«\00a0' '\00a0»'}
+.caption .status{display:inline-block;margin:18px 0 20px;padding:6px 11px;border:1px solid rgba(240,238,233,.22);border-radius:99px;font:500 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(240,238,233,.78)}
+.caption a{pointer-events:auto;color:var(--nuage);font-size:15px}.caption a .ar{display:inline-block;transition:transform .5s var(--out)}.caption a:hover .ar{transform:translateX(6px)}
+.controls{display:none}.live .controls{display:block;position:absolute;inset:0;z-index:7;pointer-events:none}
+.hint{position:absolute;right:var(--pad);bottom:24px;display:flex;flex-direction:row-reverse;align-items:center;gap:14px;color:rgba(240,238,233,.75)}
+.hint:before{content:'';width:1px;height:34px;background:linear-gradient(rgba(240,238,233,.8),rgba(240,238,233,0));transform-origin:50% 0;animation:drip 2.4s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.paused~.controls .hint:before{animation:none}
+.steps{position:absolute;right:var(--pad);top:calc(var(--navh) + 3.5vh);display:grid;justify-items:end;gap:0;pointer-events:auto;opacity:var(--idx,1);transition:opacity .4s}
+.steps:focus-within{opacity:1}.steps:before{content:'';position:absolute;inset:-50px -40px -50px -90px;z-index:-1;background:radial-gradient(closest-side,rgba(2,15,10,.72),rgba(2,15,10,.35) 60%,transparent)}.steps .lbl{display:flex;gap:10px;margin-bottom:8px;color:rgba(240,238,233,.5)}
+.steps button{display:flex;align-items:center;gap:12px;min-height:34px;padding:0;border:0;background:none;color:rgba(240,238,233,.5);font-size:13.5px;transition:color .4s var(--ease)}
+.steps button:before{content:'';width:42px;height:1px;background:currentColor;transform-origin:100% 50%;transform:scaleX(.334);transition:transform .6s var(--out),background .4s}
+.steps button span{font:500 10px/1 var(--mono);letter-spacing:.1em;opacity:.7}
+.steps button:hover{color:var(--nuage)}.steps button:hover:before{transform:scaleX(.572)}
+.steps button[aria-pressed=true]{color:var(--nuage)}.steps button[aria-pressed=true]:before{transform:none;background:var(--accent)}
+
+@media(min-width:700px) and (min-aspect-ratio:17/20){ /* accueil : rail de numéros le long du bord droit */
+ .steps.rail{top:50%;right:18px;transform:translateY(-50%);gap:2px}.steps.rail button{color:rgba(240,238,233,.62)}.steps.rail:before,.steps.rail .lbl{display:none}
+ .steps.rail button{font-size:0;gap:10px;min-height:30px}.steps.rail button:before{width:24px;transform:scaleX(.417)}.steps.rail button span{font-size:10px;opacity:.9}
+ .steps.rail button[aria-pressed=true]:before{transform:none}
+}
+/* sections */
+section,footer{padding:clamp(80px,10vw,170px) var(--pad)}
+.tag{display:flex;align-items:center;gap:14px;color:var(--pierre);margin-bottom:34px}.tag:before{content:'';width:28px;height:1px;background:currentColor}
+h2{font:400 clamp(58px,9.4vw,184px)/.88 var(--serif);letter-spacing:-.04em;margin:0 0 0 -.04em}h2 i{letter-spacing:-.03em}
+.sechead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end;gap:6vw;margin-bottom:clamp(44px,6vw,96px)}
+.sechead p{font-size:clamp(16px,1.25vw,20px);line-height:1.55;color:rgba(240,238,233,.72);max-width:44ch}
+#projets{background:var(--velours);border-top:1px solid var(--filet)}
+#profil{background:var(--encre);border-top:1px solid var(--filet)}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:6vw;align-items:start}
+.prof .lead{position:sticky;top:calc(var(--navh) + 30px)}
+.bio{font:400 clamp(26px,2.5vw,44px)/1.16 var(--serif);letter-spacing:-.015em;margin-bottom:34px;max-width:28ch}
+.prof p.txt{color:rgba(240,238,233,.74);font-size:17px;max-width:54ch}
+.path{list-style:none;margin:56px 0 0;padding:0;border-top:1px solid var(--filet)}
+.path li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--filet)}
+.path li span{color:var(--pierre)}.path li b{display:block;font:400 clamp(22px,1.9vw,30px)/1.1 var(--serif);letter-spacing:-.01em;font-weight:400}.path li em{display:block;font-style:normal;color:rgba(240,238,233,.66);font-size:14.5px;margin-top:6px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin:40px 0 44px;padding:0;list-style:none}
+.skills li{padding:9px 15px;border:1px solid var(--filet);border-radius:99px;font-size:13.5px;color:rgba(240,238,233,.85)}
+footer{position:relative;background:var(--velours);overflow:hidden;border-top:1px solid var(--filet)}
+footer:before{content:'';position:absolute;left:50%;bottom:-45%;width:90vw;height:70%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(155,212,196,.2),transparent);pointer-events:none}
+footer h2{font-size:clamp(70px,14vw,270px)}footer h2 i{color:var(--aube)}
+footer .intro{margin:34px 0 54px;font-size:clamp(17px,1.4vw,22px);color:rgba(240,238,233,.74);max-width:46ch}
+footer .mail{display:inline-block;font:300 clamp(26px,5vw,88px)/1.08 var(--sans);letter-spacing:-.05em;text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(var(--aube),var(--aube)) 0 100%/0 1px no-repeat;transition:background-size .7s var(--out),color .4s}
+footer .mail:hover{background-size:100% 1px;color:var(--aube)}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(60px,8vw,120px);padding-top:26px;border-top:1px solid var(--filet);position:relative}
+.foot small{display:block;color:var(--pierre);margin-bottom:10px}.foot a{text-decoration:none}.foot a:hover{color:var(--aube)}
+footer .credit{grid-column:1/-1;font-size:12px;line-height:1.55;max-width:78ch;color:rgba(240,238,233,.5);margin-top:24px}footer .credit a{text-decoration:underline}
+
+@media(max-width:900px){.sechead,.prof{grid-template-columns:1fr;gap:30px}.prof .lead{position:static}.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){:root{--navh:64px}nav.top{padding-top:14px}.etq{min-height:32px;padding:0 11px;font-size:13.5px}nav.top .hide-s{display:none}.path li{grid-template-columns:1fr;gap:6px}}
+@media(max-width:699px),(max-aspect-ratio:17/20){
+ .nom{flex-direction:column;align-items:center;gap:0;line-height:.8}
+ .compo{width:calc(100vw / .44);left:var(--compo-x,50%)}
+ .badge2d{--b2x:62%;--b2w:30vw;--b2c:14vh}
+ .caption{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:92px;text-align:center}.caption small{justify-content:center}.caption small:after{display:none}
+ .caption:before{inset:-12vh -8vw -6vh;background:linear-gradient(transparent,rgba(2,15,10,.9) 32%,rgba(2,15,10,.94))}
+ .caption b{font-size:clamp(34px,10vw,50px);margin:8px 0 6px}.caption span{font-size:13.5px}.caption q{font-size:18px;margin-top:6px}.caption .status{margin:10px 0 8px}
+ .steps{top:auto;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px}.steps .lbl{display:none}
+ .steps button{width:42px;height:42px;min-height:0;justify-content:center;border-radius:50%;border:1px solid rgba(240,238,233,.22);background:rgba(18,14,22,.55);font-size:0;gap:0}
+ .steps button:before{display:none}.steps button span{font-size:11px;opacity:1}
+ .steps button[aria-pressed=true]{background:var(--nuage);color:var(--encre);border-color:var(--nuage)}
+ .hint{display:none}
+}
+@media(max-height:620px){.caption{bottom:9%}.caption b{font-size:min(5vw,9vh)}.caption span,.caption q{display:none}.steps{top:calc(var(--navh) + 4px)}.steps button{min-height:26px}.steps .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.hint:before{animation:none}.roll i{transition:none}}
+
+/* ===== Direction artistique de l’accueil étendue à tout le site : Archivo (titres condensés en capitales, comme le nom),
+   Geist (texte), vert profond, crème et menthe. Les survols élargissent la fonte variable au lieu de passer en italique. ===== */
+.caption b,h2,footer h2{font-weight:850;font-stretch:72%;text-transform:uppercase;letter-spacing:-.02em;line-height:.86}
+h2 i,footer h2 i{font-style:normal;color:var(--orchidee)}
+.caption b{font-size:clamp(46px,5.4vw,104px);margin:14px 0 14px;transition:font-stretch .8s var(--out)}
+.caption small{color:rgba(243,242,232,.7)}
+.caption q{font:500 clamp(17px,1.3vw,21px)/1.4 var(--sans);font-style:normal;letter-spacing:-.015em}
+.caption .status{font-weight:600;font-stretch:112%;border-color:rgba(155,212,196,.35);color:var(--aube)}
+.caption a{font-weight:600}
+.steps button{font-weight:500}.steps button span{font-weight:600;font-stretch:112%}
+.bio{font:500 clamp(25px,2.3vw,40px)/1.14 var(--sans);letter-spacing:-.04em}
+.path li b{font-weight:760;font-stretch:86%;letter-spacing:-.012em}
+footer .mail{font-weight:800;font-family:var(--serif);font-stretch:74%;text-transform:uppercase;letter-spacing:-.02em}
+#projets{background:linear-gradient(180deg,var(--encre),var(--velours) 40%,var(--vert))}
+footer{background:linear-gradient(180deg,var(--vert),#0d3a2d 55%,#1f5a49)}
+</style><link rel="stylesheet" href="cases.css"><link rel="stylesheet" href="dalili.css"><link rel="stylesheet" href="mondes.css"></head><body>
+<a class="skip" href="#projets">Aller aux projets</a>
+<nav class="top" aria-label="Navigation principale"><div class="grp"><a class="etq" href="#projets"><span class="sr">Projets</span><span class="roll" aria-hidden="true"><i style="--k:0">P</i><i style="--k:1">r</i><i style="--k:2">o</i><i style="--k:3">j</i><i style="--k:4">e</i><i style="--k:5">t</i><i style="--k:6">s</i></span></a></div><div class="grp"><a class="etq hide-s" href="#profil"><span class="sr">Parcours</span><span class="roll" aria-hidden="true"><i style="--k:0">P</i><i style="--k:1">a</i><i style="--k:2">r</i><i style="--k:3">c</i><i style="--k:4">o</i><i style="--k:5">u</i><i style="--k:6">r</i><i style="--k:7">s</i></span></a><a class="etq cv" href="media/cv.pdf" download="CV-Aymane-Amri.pdf"><span class="sr">Télécharger le CV</span><span class="roll" aria-hidden="true"><i style="--k:0">C</i><i style="--k:1">V</i><i style="--k:2"> </i><i style="--k:3">↓</i></span></a><a class="etq" href="#contact"><span class="sr">Contact</span><span class="roll" aria-hidden="true"><i style="--k:0">C</i><i style="--k:1">o</i><i style="--k:2">n</i><i style="--k:3">t</i><i style="--k:4">a</i><i style="--k:5">c</i><i style="--k:6">t</i></span></a></div></nav>
+<main><div id="museum"><div class="room"><canvas id="scene" aria-hidden="true"></canvas><i class="vig" aria-hidden="true"></i><i class="prog" aria-hidden="true"></i>
+<div class="opening">
+ <div class="fond" aria-hidden="true"><i class="lum"></i><i class="grain"></i><i class="nuit"></i></div>
+ <h1 class="nom"><span class="sr">Aymane Amri, web et design. Portfolio 2026, en recherche d’alternance.</span><span class="mot m1" aria-hidden="true"><span class="par"><span class="masque"><i>A</i><i>Y</i><i>M</i><i>A</i><i>N</i><i>E</i></span></span></span><span class="mot m2" aria-hidden="true"><span class="par"><span class="masque"><i>A</i><i>M</i><i>R</i><i>I</i></span></span></span></h1>
+ <div class="ecriture" aria-hidden="true"><div class="trace"><img src="media/accueil/ecriture.webp" alt="" width="1290" height="429" decoding="async"></div></div>
+ <div class="compo" aria-hidden="true">
+  <div class="bureau"><div class="par"><div class="int"><img src="media/accueil/bureau.webp" alt="" width="798" height="498" decoding="async"></div></div></div>
+  <i class="aura"></i>
+  <div class="personne"><div class="par"><div class="int"><img class="ph" src="media/accueil/personne.webp" alt="" width="1138" height="1377" fetchpriority="high"><img class="sil" src="media/accueil/personne.webp" alt="" width="1138" height="1377"></div></div></div>
+ </div>
+ <canvas id="badge" aria-hidden="true"></canvas>
+ <div class="badge2d" aria-hidden="true"><i class="cordon"></i><i class="attache"></i><span class="carte"><img src="media/accueil/badge-carte.webp" alt="" width="600" height="840" decoding="async"></span></div>
+ <a class="badgecv" href="media/cv.pdf" target="_blank" rel="noopener" draggable="false"><span class="sr">Badge d’Aymane Amri : ouvrir le CV (PDF)</span></a>
+</div>
+<div class="caption" inert><small id="number"></small><b id="work"></b><span id="kind"></span><q id="quote"></q><em class="status" id="status"></em><br><a class="link" id="open" href="#/projet/dalili">Entrer dans le projet <span class="ar" aria-hidden="true">→</span></a></div>
+<div class="controls"><small class="hint" aria-hidden="true">Défiler pour découvrir</small><div class="steps rail" role="group" aria-label="Navigation dans la galerie"><small class="lbl" aria-hidden="true">Plan de salle</small><button aria-label="Retour à l’accueil">Accueil <span>00</span></button><button aria-label="Dalili">Dalili <span>01</span></button><button aria-label="Campus de l’Aubépin">Campus de l’Aubépin <span>02</span></button><button aria-label="LienNum">LienNum <span>03</span></button><button aria-label="Toit à Moi">Toit à Moi <span>04</span></button><button aria-label="Contretemps">Contretemps <span>05</span></button></div></div>
+</div></div>
+<section id="projets"><div class="sechead"><div><div class="tag">Index des œuvres</div><h2>Les <i>projets.</i></h2></div><p>Cinq projets, d’un produit en ligne à des explorations graphiques. Chaque fiche précise le cadre, le rôle et le statut du travail.</p></div><div id="catalog"></div></section>
+<section id="profil"><div class="prof"><div class="lead"><div class="tag">Parcours · Paris, mobilité France</div><h2>Du code <i>au contenu.</i></h2></div><div><p class="bio">J’ai commencé par l’informatique au Maroc. Aujourd’hui, j’aime autant construire une page que comprendre comment les gens arrivent dessus.</p><p class="txt">Après mon DUT, j’ai notamment travaillé sur les réseaux sociaux de la Fondation Zakoura à Casablanca. Je prépare maintenant un Bachelor Chef de projet multimédia à Digital Campus Nantes.</p>
+<ol class="path"><li><small>Formation</small><div><b>DUT, informatique</b><em>Maroc</em></div></li><li><small>Expérience</small><div><b>Réseaux sociaux, Fondation Zakoura</b><em>Casablanca</em></div></li><li><small>Depuis 2025</small><div><b>Cofondateur de Dalili</b><em>Site, référencement et parcours de l’application</em></div></li><li><small>Aujourd’hui</small><div><b>Bachelor Chef de projet multimédia</b><em>Digital Campus Nantes</em></div></li></ol>
+<ul class="skills" aria-label="Outils et méthodes"><li>Next.js</li><li>Supabase</li><li>Google Search Console</li><li>Figma</li><li>Personas et parcours</li><li>Charte graphique</li><li>Réseaux sociaux</li></ul>
+<a class="cta" href="media/cv.pdf" download="CV-Aymane-Amri.pdf">Télécharger mon CV <span class="ar" aria-hidden="true">↓</span></a></div></div></section></main>
+<footer id="contact"><div class="tag">Contact</div><h2>On <i>échange&nbsp;?</i></h2><p class="intro">Je cherche une alternance en France, à raison de deux semaines en entreprise et une semaine à l’école.</p><a class="mail" href="mailto:amriayman1@gmail.com">amriayman1@gmail.com</a>
+<div class="foot"><div><small>Téléphone</small><a href="tel:+33783000922">07 83 00 09 22</a></div><div><small>CV</small><a href="media/cv.pdf" download="CV-Aymane-Amri.pdf">Télécharger le PDF ↓</a></div><div><small>Navigation</small><a href="#museum">Retour en haut ↑</a></div>
+<p class="credit">Visiteur 3D de la galerie : « Eric Rigged 001 » et « Nathan Animated 003 Walking » par Renderpeople (Sketchfab), licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license noopener" target="_blank">CC BY 4.0</a>. Modifiés : marche transférée sur le modèle ; visage, cheveux et vêtements refaits à l’image d’Aymane (Blender). Polices Archivo et Geist sous licence SIL Open Font License 1.1.</p></div></footer>
+<dialog id="case" aria-label="Présentation du projet"></dialog><dialog id="zoom" aria-label="Visuel agrandi"><button id="closeZoom">Fermer ×</button><figure><img id="zoomImage" alt=""><figcaption id="zoomCaption"></figcaption></figure></dialog>
+<script src="three.min.js"></script><script src="accueil.js"></script><script src="gallery.js"></script><script src="dalili.js"></script><script src="mondes.js"></script><script src="cases.js"></script></body></html>

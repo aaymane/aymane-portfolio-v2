@@ -1,0 +1,96 @@
+{
+ "reference": {
+  "w": 1672,
+  "h": 941
+ },
+ "calques": {
+  "personne": {
+   "x": 505,
+   "y": 23,
+   "w": 759,
+   "h": 918,
+   "fichier": "personne.webp",
+   "echelle": 1.5
+  },
+  "bureau": {
+   "x": 0,
+   "y": 543,
+   "w": 638,
+   "h": 398,
+   "fichier": "bureau.webp",
+   "echelle": 1.25
+  },
+  "ecriture": {
+   "x": 65,
+   "y": 245,
+   "w": 430,
+   "h": 143,
+   "fichier": "ecriture.webp",
+   "echelle": 3
+  }
+ },
+ "fond_degrade_vertical": [
+  [
+   0.0,
+   "#072f25"
+  ],
+  [
+   12.4,
+   "#00261d"
+  ],
+  [
+   24.9,
+   "#033025"
+  ],
+  [
+   37.3,
+   "#144a3c"
+  ],
+  [
+   49.7,
+   "#326e5e"
+  ],
+  [
+   62.2,
+   "#599786"
+  ],
+  [
+   74.6,
+   "#80bdab"
+  ],
+  [
+   87.0,
+   "#9bd4c4"
+  ],
+  [
+   99.5,
+   "#9bd2c4"
+  ],
+  [
+   100.0,
+   "#9bd1c3"
+  ]
+ ],
+ "fond_centre": [
+  "#002920",
+  "#3c7968",
+  "#b7e4d8"
+ ],
+ "nom": {
+  "texte": "AYMANE AMRI",
+  "x0": 40,
+  "x1": 1622,
+  "haut_capitales": 52,
+  "bas_capitales": 310,
+  "couleur": "#f3f2e8"
+ },
+ "badge": {
+  "cordon_x": 1432,
+  "carte": [
+   1282,
+   357,
+   1575,
+   877
+  ]
+ }
+}
