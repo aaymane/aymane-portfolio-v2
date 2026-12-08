@@ -10,20 +10,24 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
 const MARK = 'M71 23 L52 23 L31.5 41 L41.5 51 L56.5 38 L63.5 38 L79.5 59.5 L54.5 84 L27 84 L0 50.5 L0 75 L18.5 99 L60.5 99 L100 60.5Z M29 76 L48 76 L68.5 58 L58.5 48 L43.5 61 L36.5 61 L20.5 39.5 L45.5 15 L73 15 L100 48.5 L100 24 L81.5 0 L39.5 0 L0 38.5Z';
 
-// écrans réels de l'onboarding (maquettes Figma de l'application, sans données personnelles)
+// écrans de l'application réelle (export web, mode démonstration, profils fictifs), capturés à 390 × 844 ×3
 const STEPS = [
- ['bienvenue', 'Bienvenue', 'Un seul point d’entrée : Google, Apple ou une adresse e-mail.'],
- ['q-ou-vis-tu', 'Où vis-tu ?', 'L’étudiant encore à l’étranger et celui déjà installé en France ne suivent pas le même parcours.'],
- ['q-etudes', 'Tes études', 'Bac, licence, master ou doctorat : les démarches proposées suivent le niveau d’études.'],
- ['q-campus-france', 'Campus France', 'Pas commencé, dossier en cours, accepté, inscrit : l’application reprend là où en est l’étudiant.'],
- ['q-ville', 'Ta ville', 'Paris, Lyon, Toulouse… avec le nombre de membres déjà sur place.'],
- ['q-arrivee', 'Ton arrivée', 'Une date précise, ou « je ne sais pas encore » : Dalili se cale alors sur les périodes de rentrée.'],
- ['preparation', 'Le parcours se prépare', 'Mentors adaptés, cartographie des démarches, hôtes à proximité, espace personnel.'],
- ['accueil', 'Une appli, trois rôles', 'Étudiant, mentor ou hôte : chacun retrouve sa prochaine étape dès l’ouverture.']];
+ ['o01-bienvenue', 'Bienvenue', 'Un seul point d’entrée : Google, Apple ou une adresse e-mail.'],
+ ['o03-ou-vis-tu', 'Où vis-tu ?', 'L’étudiant encore à l’étranger et celui déjà installé en France ne suivent pas le même parcours.'],
+ ['o04-question', 'Tes études', 'Bac, licence, master ou doctorat : les démarches proposées suivent le niveau d’études.'],
+ ['o05-question', 'Campus France', 'Pas commencé, dossier en cours, accepté, inscrit : l’application reprend là où en est l’étudiant.'],
+ ['o06-question', 'Ta ville', 'Bordeaux, Lyon, Paris… avec le budget mensuel de chaque ville, ou « je ne sais pas encore ».'],
+ ['o07-question', 'Ton arrivée', 'Une date précise, ou « je ne sais pas encore » : Dalili se cale alors sur les périodes de rentrée.'],
+ ['o08-question', 'Ton logement', 'Souvent la démarche la plus stressante : pas encore cherché, en recherche ou réglé.'],
+ ['o09-inquietudes', 'Ce qui t’inquiète', 'Visa, logement, budget, solitude… Dalili met l’accent sur ce qui compte pour cet étudiant.'],
+ ['o10-echeances', 'Tes échéances', 'Avant même la fin de l’inscription, les dates clés apparaissent : visa, CVEC, CAF.'],
+ ['o11-prepare', 'Le parcours se prépare', 'Mentors adaptés, cartographie des démarches, communauté de la ville : l’espace se construit sous ses yeux.'],
+ ['o12-accueil', 'Une seule chose à faire', 'L’accueil montre la prochaine démarche, pas une liste de quarante tâches.']];
 const COLS = [
- [['guide-tcf', 'Guide pas à pas : le TCF'], ['calendrier', 'Calendrier d’arrivée'], ['q-aider', 'Devenir mentor ou hôte']],
- [['guide-visa', 'Le VLS-TS expliqué simplement'], ['groupe', 'Communautés par ville'], ['espace-mentor', 'L’espace mentor se prépare']],
- [['hote', 'Hôtes : fonction annoncée'], ['q-mentor-ville', 'Côté mentor : sa ville'], ['q-arrivee', 'Une date, ou pas encore']]];
+ [['s-parcours', 'Le parcours : 23 étapes, le retard signalé'], ['s-fiche', 'Une démarche : durée, coût, source officielle'], ['s-explorer', 'Trouver un mentor près de sa future ville']],
+ [['m-accueil', 'Espace mentor : le prochain appel'], ['m-agenda', 'Les demandes d’appel à traiter'], ['m-profil', 'Le profil d’un mentor vérifié']],
+ [['s-communaute', 'Communautés et événements par ville'], ['s-profil', 'Le passeport : un tampon par étape'], ['s-ia', 'Dalili IA répond à partir des guides']]];
+const tel = (src, alt, lazy = true) => `<div class="iphone"><div class="ip-ecran"><img src="${src}" alt="${alt}" width="390" height="844"${lazy ? ' loading="lazy"' : ''} decoding="async"><span class="ip-reflet"></span></div></div>`;
 const VIEWS = [['site-accueil', 'L’accueil : le téléphone, la nuit, l’avion'], ['site-guide', '« Ton guide pour la France »'], ['site-outils', 'Budget, calendrier Campus France, comparateur de villes'], ['site-erreurs', 'Les erreurs les plus fréquentes, chiffrées']];
 // clics Google par semaine, du 31 juillet au 29 octobre 2026 (export Search Console de début novembre, 13 semaines pleines)
 const WEEKS = [236, 226, 233, 266, 249, 281, 255, 227, 250, 237, 229, 189, 213];
@@ -51,11 +55,11 @@ function html(parts, link) {
  </section>
 
  <section id="part-application" class="dl-app" aria-labelledby="h-application">
-  <div class="dl-head">${head('application', 2, 'Maquettes de l’application')}</div>
+  <div class="dl-head">${head('application', 2, 'L’application réelle')}</div>
   <div class="dl-track" data-scene="app" style="--n:${STEPS.length}">
    <div class="dl-pin">
     <ol class="dl-steps">${STEPS.map(([, h, t], i) => `<li data-i="${i}"><small>Écran ${pad(i + 1)}</small><b>${h}</b><em>${t}</em></li>`).join('')}</ol>
-    <div class="dl-device"><div class="dl-screens">${STEPS.map(([k, h], i) => `<img data-i="${i}" src="${D + k}.webp" alt="Écran « ${h} » de l’application Dalili" width="720" height="1530" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">`).join('')}</div></div>
+    <div class="dl-device iphone"><div class="ip-ecran dl-screens">${STEPS.map(([k, h], i) => `<img data-i="${i}" src="${D}app/${k}.webp" alt="Écran « ${h} » de l’application Dalili" width="390" height="844" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">`).join('')}<span class="ip-reflet"></span></div></div>
     <div class="dl-count" aria-hidden="true"><b>01</b><span>/ ${pad(STEPS.length)}</span><i></i></div>
    </div>
   </div>
@@ -64,7 +68,7 @@ function html(parts, link) {
 
  <section id="part-parcours" class="dl-parcours" data-scene="cols" aria-labelledby="h-parcours">
   <div class="dl-head">${head('parcours', 3, 'Parcours')}</div>
-  <div class="dl-cols">${COLS.map((c, j) => `<div class="dl-col" data-c="${j}">${c.map(([k, a]) => `<figure class="dl-card"><img src="${D + k}.webp" alt="${a}" width="720" height="1530" loading="lazy" decoding="async"><figcaption>${a}</figcaption></figure>`).join('')}</div>`).join('')}</div>
+  <div class="dl-cols">${COLS.map((c, j) => `<div class="dl-col" data-c="${j}">${c.map(([k, a]) => `<figure class="dl-card">${tel(`${D}app/${k}.webp`, a)}<figcaption>${a}</figcaption></figure>`).join('')}</div>`).join('')}</div>
  </section>
 
  <section id="part-site" class="dl-site" aria-labelledby="h-site">
@@ -72,7 +76,7 @@ function html(parts, link) {
   <div class="dl-track" data-scene="site" style="--n:${VIEWS.length}">
    <div class="dl-pin">
     <ol class="dl-vues">${VIEWS.map(([, c], i) => `<li data-i="${i}"><span>${pad(i + 1)}</span>${c}</li>`).join('')}</ol>
-    <div class="dl-browser"><div class="dl-bar"><i></i><i></i><i></i><span>dalili.study</span></div>
+    <div class="dl-browser"><div class="dl-bar"><i></i><i></i><i></i><b class="dl-nav-fl" aria-hidden="true">‹ ›</b><span>dalili.study</span></div>
      <div class="dl-views">${VIEWS.map(([k, c], i) => `<picture data-i="${i}"><source media="(max-width: 760px)" srcset="${D}m-${k}.webp"><img src="${D + k}.jpg" alt="dalili.study : ${c}" width="1280" height="800" decoding="async"></picture>`).join('')}</div></div>
    </div>
   </div>
@@ -99,7 +103,7 @@ function html(parts, link) {
      <button class="dl-play" type="button"><span aria-hidden="true"></span>Voir la bande-annonce <small>1 min · avec le son</small></button></div>
     <figcaption>« Le Fil » · bande-annonce du film de marque de 80 s</figcaption></figure>
   </div>
-  <p class="dl-credit">Écrans : maquettes Figma et application réelle en mode démonstration (profils de démonstration). Vues du site : captures de dalili.study (décembre 2026). Introduction : motion design 3D (Blender, Remotion). « Le Fil » : plans générés par IA (Seedance, Hailuo), 3D Blender, musique générée (Suno), montage personnel.</p>
+  <p class="dl-credit">Écrans : application réelle, export web en mode démonstration, profils fictifs. Vues du site : captures de dalili.study (décembre 2026). Introduction : motion design 3D (Blender, Remotion). « Le Fil » : plans générés par IA (Seedance, Hailuo), 3D Blender, musique générée (Suno), montage personnel.</p>
  </section>
 </div>`;
 }

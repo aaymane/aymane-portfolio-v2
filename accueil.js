@@ -135,6 +135,8 @@ function makeBadge() {
  const r = new T.WebGLRenderer({canvas: el.canvas, alpha: true, antialias: true, powerPreference: 'high-performance'});
  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.02;
  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0x000000, 0);
+ // pas de vérification synchrone des shaders en production (elle bloque le fil principal en attendant le GPU) ; ?debug la rétablit
+ r.debug.checkShaderErrors = /[?&]debug/.test(location.search);
  const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 400);
  // studio d’éclairage vert pour les reflets du plastique et du chrome (environnement pré-filtré)
  const env = new T.Scene();
@@ -333,6 +335,8 @@ function makeBadge() {
  el.cv.addEventListener('pointerup', up_); el.cv.addEventListener('pointercancel', up_);
  el.cv.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false; } });
  el.cv.addEventListener('dragstart', e => e.preventDefault());
+ // shaders compilés pendant l’intro, en parallèle, et non à la première image de l’animation
+ if (r.compileAsync) r.compileAsync(scene, cam).catch(() => {});
  let lastP = null;
  return {
   layout: layoutB,

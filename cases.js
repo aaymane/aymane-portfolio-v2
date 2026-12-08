@@ -21,7 +21,7 @@ const projects = [
  'Comment aider un étudiant à préparer son arrivée en France quand chaque démarche renvoie vers un site différent ? Avec deux associés, j’ai créé Dalili. J’ai développé le site et je travaille sur le référencement des guides et les parcours mobiles.',
  [['Rôle', 'Cofondateur · développement, SEO, parcours'], ['Outils', 'Next.js, Supabase, Search Console, Figma, Blender'], ['Statut', 'Projet en ligne, application en conception']],
  [['fil', 'Le constat', 'Ton guide jusqu’en France.', ''],
-  ['application', 'L’application', 'Le site aide à trouver une réponse. Dans l’application, je cherche à rendre visible la prochaine démarche et à faciliter le contact avec un mentor. Cinq questions suffisent pour construire un parcours personnel.', `<div class="demo dl-proto"><div class="dl-proto-txt"><small class="dl-k">Prototype · application réelle</small><b>Pas une maquette : la vraie application.</b><p>C’est le code de l’application Dalili (Expo, React Native), exporté pour le web en mode démonstration. Elle tourne hors ligne : rien n’est envoyé, les mentors et les échanges sont des profils de démonstration.</p><p class="demo-note">L’essai s’ouvre dans le téléphone. Le défilement de la page reprend dès que vous le quittez.</p></div><div class="device" data-src="dalili-app/" data-file-src="media/app.html" data-sandbox="allow-scripts allow-same-origin"><img src="cases/dalili/app-accueil.webp" alt="Écran d’accueil de l’application Dalili" width="585" height="1266" loading="lazy"><button class="try">Ouvrir l’application</button></div></div>`],
+  ['application', 'L’application', 'Le site aide à trouver une réponse. Dans l’application, je cherche à rendre visible la prochaine démarche et à faciliter le contact avec un mentor. Cinq questions suffisent pour construire un parcours personnel.', `<div class="demo dl-proto"><div class="dl-proto-txt"><small class="dl-k">Prototype · application réelle</small><b>Pas une maquette : la vraie application.</b><p>C’est le code de l’application Dalili (Expo, React Native), exporté pour le web en mode démonstration. Trois entrées : le parcours de Salma, une étudiante qui arrive à Lyon dans douze jours ; l’espace mentor ; ou l’inscription depuis le début.</p><p>Tout tourne hors ligne : rien n’est envoyé, les profils et les échanges sont fictifs.</p><p class="demo-note">Sur téléphone, l’application s’ouvre en plein écran ; « Quitter » vous ramène ici.</p></div><div class="device iphone dl-proto-tel" data-src="dalili-app/" data-file-src="media/app.html" data-sandbox="allow-scripts allow-same-origin"><div class="ip-ecran"><img src="cases/dalili/app/proto.webp" alt="Accueil de l’application Dalili : le parcours de Salma" width="390" height="844" loading="lazy"><span class="ip-reflet"></span></div><div class="dl-essais"><button class="try" type="button" data-go="dev-profil/?p=salma">Essayer en étudiant</button><button class="try-alt" type="button" data-go="dev-profil/?p=salma&amp;role=mentor">Espace mentor</button><button class="try-alt try-lien" type="button" data-go="">Depuis l’inscription</button></div></div></div>`],
   ['parcours', 'Trois parcours', 'Étudiant, mentor ou hôte : chaque rôle a son chemin. Les guides expliquent une démarche à la fois, avec son budget et le bon moment pour la faire ; les communautés réunissent les étudiants d’une même ville.', ''],
   ['site', 'Le site', 'J’ai construit le site avec Next.js et Supabase. Il réunit plus de 130 pages. Pour organiser les guides, je pars des questions que les étudiants posent sur Google.', `<a class="visit" href="https://dalili.study" target="_blank" rel="noopener">Explorer dalili.study</a>`],
   ['seo', 'Les recherches Google', 'Le bilan de novembre montre un paradoxe. Les guides apparaissent plus souvent sur Google, mais le taux de clic est passé de 1,7 % à 1,1 %. La période précédente incluait le lancement. Pour choisir les pages à retravailler, je compare les requêtes aux titres affichés.', keyfigs([['2 981', 'Clics Google'], ['262 k', 'Impressions environ'], ['1,1 %', 'Taux de clic moyen'], ['130+', 'Pages publiées']], 'Source : Google Search Console, trois mois analysés fin novembre 2026.')],
@@ -93,6 +93,7 @@ function render(i) {
  const [id, name, role, status, tone, cover, mission, meta, parts] = projects[i], next = (i + 1) % projects.length;
  const world = window.caseWorlds?.[id];
  Object.values(window.caseWorlds || {}).forEach(w => w.unmount());
+ if (demoClose) demoClose(true);
  dlg.dataset.project = id;
  dlg.innerHTML = `<div class="casebar"><button id="back"><span class="ic" aria-hidden="true">←</span> Galerie</button><span class="where"><small>Œuvre ${fmt(i)} / 05</small> ${name}</span><a href="${url(next)}">Projet suivant <span class="ic" aria-hidden="true">→</span></a></div>
  <article><header class="casehead"><div class="headtop"><small>Œuvre ${fmt(i)} / 05</small><small>${status}</small></div><h2>${name.split(' ').map(w => `<span class="w"><span>${w}</span></span>`).join(' ')}</h2>
@@ -116,7 +117,7 @@ function render(i) {
  if (!world && $('#screen')) walker();
  world?.mount(dlg);
  const device = dlg.querySelector('.device');
- if (device) device.querySelector('.try').onclick = () => tryDemo(device);
+ if (device) bindDemo(device);
 }
 
 /* apparitions pendant la lecture : textes qui montent, images qui s’ouvrent */
@@ -159,15 +160,48 @@ function walker() {
  walk.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1); x0 = null; }, {passive: true});
 }
 
-/* maquette Dalili : interactive seulement sur demande, pour ne jamais capturer le défilement */
-function tryDemo(device) {
- const frame = document.createElement('iframe'), file = location.protocol === 'file:' && device.dataset.fileSrc;
- // l’application réelle a besoin de son stockage local ; ouvert depuis un fichier, on retombe sur la maquette simplifiée
- frame.title = file ? 'Maquette simplifiée de Dalili' : 'Application Dalili, mode démonstration'; frame.setAttribute('sandbox', file ? 'allow-scripts' : device.dataset.sandbox || 'allow-scripts'); frame.src = file || device.dataset.src;
- const quit = document.createElement('button'); quit.className = 'quit'; quit.textContent = 'Terminer l’essai';
- const restore = device.innerHTML;
- device.classList.add('active'); device.replaceChildren(frame, quit);
- quit.onclick = () => { device.classList.remove('active'); device.innerHTML = restore; device.querySelector('.try').onclick = () => tryDemo(device); device.querySelector('.try').focus(); };
+/* application Dalili : interactive seulement sur demande, pour ne jamais capturer le défilement.
+   Ordinateur : elle tourne dans le téléphone de la page. Téléphone : elle s’ouvre en plein écran depuis le mockup
+   (découpe animée, sans déformer l’écran), défilement de la fiche bloqué, « Quitter » la ramène à sa place. */
+let demoClose = null;
+const bindDemo = device => device.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => tryDemo(device, b.dataset.go); });
+function tryDemo(device, path = '') {
+ if (demoClose) demoClose(true);
+ const file = location.protocol === 'file:' && device.dataset.fileSrc, ecran = device.querySelector('.ip-ecran') || device;
+ // l’application réelle a besoin de son stockage local ; ouverte depuis un fichier, on retombe sur la maquette simplifiée
+ const frame = document.createElement('iframe');
+ frame.title = file ? 'Maquette simplifiée de Dalili' : 'Application Dalili, mode démonstration'; frame.setAttribute('sandbox', file ? 'allow-scripts' : device.dataset.sandbox || 'allow-scripts');
+ frame.src = file || device.dataset.src + path;
+ const bar = document.createElement('div'); bar.className = 'dl-barre';
+ bar.innerHTML = '<span><b>Dalili</b> · <i>chargement…</i></span>';
+ // pendant le démarrage de l’app (CanvasKit, scripts), la capture reste affichée ; l’app apparaît en fondu une fois prête
+ device.classList.add('charge');
+ frame.addEventListener('load', () => setTimeout(() => { device.classList.remove('charge'); const i = bar.querySelector('i'); if (i) i.textContent = 'démonstration'; }, 1100), {once: true});
+ const quit = document.createElement('button'); quit.type = 'button'; quit.className = 'quit'; quit.innerHTML = '<span aria-hidden="true">✕</span> Quitter l’app';
+ bar.append(quit);
+ const full = innerWidth <= 760, anim = !reduce();
+ let place = null, rect = null;
+ if (full) {
+  rect = device.getBoundingClientRect();
+  place = document.createElement('div'); place.className = 'dl-place'; place.style.cssText = `width:${rect.width}px;height:${rect.height}px`;
+  device.before(place);
+ }
+ device.classList.add('active'); ecran.append(frame); device.append(bar);
+ if (full) {
+  device.classList.add('plein'); dlg.classList.add('app-ouverte');
+  const clip = r => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 46px)`;
+  if (anim) device.animate([{clipPath: clip(rect)}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: 620, easing: 'cubic-bezier(.2,.8,.15,1)'});
+ }
+ const close = (now = false) => {
+  demoClose = null;
+  const end = () => { frame.remove(); bar.remove(); place?.remove(); device.classList.remove('active', 'plein', 'charge'); dlg.classList.remove('app-ouverte'); if (!now) device.querySelector('[data-go]')?.focus({preventScroll: true}); };
+  if (full && anim && !now && place) {
+   const r = place.getBoundingClientRect(), clip = `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 46px)`;
+   device.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: clip}], {duration: 480, easing: 'cubic-bezier(.4,0,.2,1)'}).finished.then(end, end);
+  } else end();
+ };
+ quit.onclick = () => close();
+ demoClose = close;
  frame.focus();
 }
 
@@ -319,7 +353,7 @@ document.addEventListener('click', e => {
  else { history.pushState({case: true}, '', href); historyCount++; }
  route();
 });
-dlg.addEventListener('cancel', e => { e.preventDefault(); closeCase(); });
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (demoClose) demoClose(); else closeCase(); });
 addEventListener('popstate', () => { if (historyCount > 0) historyCount--; route(); });
 route();
 })();

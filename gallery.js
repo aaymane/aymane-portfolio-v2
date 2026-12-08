@@ -31,7 +31,7 @@ window.galleryProjects = PROJECTS;
 /* ---------- atlas (outils/build_assets.py) ---------- */
 const ATLAS = {cols: 8, cw: 512, ch: 341, tw: 496, th: 289, px: 8, py: 26, w: 4096, h: 2048};
 const TILE_KEYS = ['g0','g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g14','g15','g16','g17','edition','lien','sign','sign2','cards','desktop','social','denise','journey','book','patterns','versions','logo','symbol','color','grid','phones','map','m01','m02','m03','screensA','screensB'];
-const TILE_COL = [[0.681,0.69,0.873],[0.645,0.785,0.737],[0.184,0.176,0.382],[0.665,0.564,0.503],[0.651,0.53,0.462],[0.301,0.246,0.219],[0.518,0.415,0.318],[0.747,0.652,0.588],[0.232,0.198,0.167],[0.809,0.271,0.151],[0.757,0.803,0.396],[0.267,0.125,0.146],[0.981,0.902,0.855],[0.646,0.336,0.258],[0.942,0.908,0.866],[0.68,0.7,0.818],[0.698,0.613,0.538],[0.756,0.572,0.571],[0.642,0.634,0.608],[0.276,0.477,0.437],[0.442,0.381,0.272],[0.501,0.417,0.309],[0.761,0.764,0.722],[0.311,0.387,0.332],[0.269,0.262,0.22],[0.912,0.787,0.658],[0.883,0.799,0.74],[0.773,0.742,0.688],[0.886,0.894,0.876],[0.844,0.821,0.791],[0.142,0.266,0.212],[0.364,0.434,0.388],[0.778,0.754,0.709],[0.937,0.94,0.933],[0.716,0.709,0.657],[0.799,0.787,0.731],[0.666,0.564,0.503],[0.651,0.53,0.462],[0.301,0.246,0.219],[0.635,0.741,0.709],[0.516,0.617,0.582]];
+const TILE_COL = [[0.184,0.222,0.355],[0.645,0.785,0.737],[0.184,0.176,0.382],[0.665,0.564,0.503],[0.651,0.53,0.462],[0.301,0.246,0.219],[0.518,0.415,0.318],[0.747,0.652,0.588],[0.232,0.198,0.167],[0.809,0.271,0.151],[0.757,0.803,0.396],[0.267,0.125,0.146],[0.981,0.902,0.855],[0.646,0.336,0.258],[0.942,0.908,0.866],[0.68,0.7,0.818],[0.698,0.613,0.538],[0.756,0.572,0.571],[0.642,0.634,0.608],[0.276,0.477,0.437],[0.442,0.381,0.272],[0.501,0.417,0.309],[0.761,0.764,0.722],[0.311,0.387,0.332],[0.269,0.262,0.22],[0.912,0.787,0.658],[0.883,0.799,0.74],[0.773,0.742,0.688],[0.886,0.894,0.876],[0.844,0.821,0.791],[0.142,0.266,0.212],[0.364,0.434,0.388],[0.778,0.754,0.709],[0.937,0.94,0.933],[0.716,0.709,0.657],[0.799,0.787,0.731],[0.666,0.564,0.503],[0.651,0.53,0.462],[0.301,0.246,0.219],[0.635,0.741,0.709],[0.516,0.617,0.582]];
 // familles visuellement proches : jamais voisines sur le mur
 const FAMILY = {g3:'chaise',g16:'chaise',m01:'chaise',g6:'chaise',g4:'demenage',g7:'demenage',m02:'demenage',g5:'luxe',m03:'luxe',g8:'luxe',edition:'livre',book:'livre',g9:'disque',g10:'disque',g11:'disque',g17:'disque',g0:'dalili',g1:'dalili',g15:'dalili',sign:'totem',sign2:'totem',logo:'signe',symbol:'signe',journey:'carte',map:'carte',screensA:'ecrans',screensB:'ecrans',lien:'ecrans',grid:'grille',versions:'grille',color:'grille'};
 const SKIP = new Set(['m01', 'm02', 'm03', 'g13']); // doublons exacts de g3/g4/g5 et second portrait : jamais sur le mur
@@ -98,6 +98,7 @@ reduce.addEventListener?.('change', () => location.reload());
 function setup() {
  const tier = gpuTier();
  renderer = new T.WebGLRenderer({canvas, antialias: tier > 0, alpha: false, powerPreference: 'high-performance', stencil: false});
+ renderer.debug.checkShaderErrors = /[?&]debug/.test(location.search); // pas d’attente synchrone du GPU en production
  renderer.outputColorSpace = T.SRGBColorSpace;
  renderer.setClearColor(0x03140e, 1);
  renderer.info.autoReset = true;
@@ -127,17 +128,26 @@ function setup() {
   }`;
  const panelCore = `
   uniform vec2 uSize; uniform float uBorder; uniform float uReady;
+  const float BZ = .03; // bord noir de l’écran, entre le cadre et l’image
   float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+  // verre de l’écran : reflet de Fresnel selon l’angle de vue et deux traînées diagonales très douces
+  vec3 glass(vec2 uv, vec3 w, vec3 n){
+   vec3 V = normalize(uCam - w); float fr = pow(1. - clamp(dot(n, V), 0., 1.), 4.);
+   float t = uv.x * .8 + uv.y * .45;
+   float band = exp(-pow(t - .62, 2.) * 38.) * .7 + exp(-pow(t - .8, 2.) * 170.) * .45;
+   return vec3(.9, .97, 1.) * (band * .028 + fr * .09 + .005);
+  }
   vec3 framed(vec3 img, vec2 uv, out float inImg, out float edge){
    vec2 p = (uv - .5) * uSize;
    float sd = rbox(p, uSize * .5, .12);
    if (sd > 0.) discard;
    edge = -sd;
    inImg = 1. - smoothstep(-.006, .006, rbox(p, uSize * .5 - uBorder, .06));
+   float pix = 1. - smoothstep(-.004, .004, rbox(p, uSize * .5 - uBorder - BZ, .045));
    float rim = 1. - smoothstep(.0, .016, edge);
    float bevel = smoothstep(.016, .032, edge) * (1. - smoothstep(.032, uBorder, edge));
    vec3 frame = vec3(.014, .022, .018) + bevel * vec3(.026, .04, .034) + rim * vec3(.31, .35, .33);
-   return mix(frame, img, inImg);
+   return mix(frame, mix(vec3(.006, .007, .008), img, pix), inImg);
   }
   vec3 lit(vec3 alb, vec3 w, vec3 n, float inImg, float edge, float lift){
    vec3 L = uKey - w; float d = length(L); L /= d;
@@ -147,7 +157,7 @@ function setup() {
    float ao = mix(.62, 1., smoothstep(.1, 1.8, w.y)) * mix(1., .7, smoothstep(7.5, 11.5, w.y));
    float inner = mix(.8, 1., smoothstep(uBorder, uBorder + .07, edge));
    light = mix(light * ao * mix(1., inner, inImg), vec3(1.), lift);
-   vec3 c = alb * light;
+   vec3 c = alb * (light + inImg * .3 * (1. - lift)); // écran légèrement rétroéclairé dans la salle sombre
    vec3 V = normalize(uCam - w); vec3 Hh = normalize(L + V);
    c += pow(max(dot(n, Hh), 0.), 70.) * .16 * att * inImg * (1. - lift);
    return c;
@@ -156,12 +166,12 @@ function setup() {
   uniform sampler2D uAtlas; uniform vec4 uCell; uniform vec4 uTileBox;
   varying vec2 vUv; varying vec3 vW; varying vec3 vN; varying float vTile; varying float vVar;
   void main(){
-   vec2 p = vUv * uSize; vec2 iuv = clamp((p - uBorder) / (uSize - 2. * uBorder), 0., 1.);
+   vec2 p = vUv * uSize; vec2 iuv = clamp((p - uBorder - BZ) / (uSize - 2. * (uBorder + BZ)), 0., 1.);
    float col = mod(vTile, uCell.x), row = floor(vTile / uCell.x + .001);
    vec2 a = vec2(col * uCell.y + uTileBox.x, 1. - (row + 1.) * uCell.z + uTileBox.y) + iuv * uTileBox.zw;
    vec3 img = mix(vec3(.05, .042, .056), texture2D(uAtlas, a).rgb, uReady) * (.92 + vVar * .12);
    float inImg, edge; vec3 alb = framed(img, vUv, inImg, edge);
-   vec3 c = lit(alb, vW, normalize(vN), inImg, edge, 0.);
+   vec3 c = lit(alb, vW, normalize(vN), inImg, edge, 0.) + glass(vUv, vW, normalize(vN)) * inImg;
    c *= mix(1., .3, uDim);
    gl_FragColor = linearToOutputTexel(vec4(fogged(c, vW), 1.));
   }`;
@@ -172,12 +182,12 @@ function setup() {
   uniform sampler2D uMap; uniform vec4 uUv; uniform float uLift; uniform float uOther;
   varying vec2 vUv; varying vec3 vW; varying vec3 vN;
   void main(){
-   vec2 p = vUv * uSize; vec2 iuv = clamp((p - uBorder) / (uSize - 2. * uBorder), 0., 1.);
+   vec2 p = vUv * uSize; vec2 iuv = clamp((p - uBorder - BZ) / (uSize - 2. * (uBorder + BZ)), 0., 1.);
    vec3 img = mix(vec3(.05, .042, .056), texture2D(uMap, uUv.xy + iuv * uUv.zw).rgb, uReady);
    float inImg, edge; vec3 alb = framed(img, vUv, inImg, edge);
    float accent = 1. - smoothstep(.0, .02, edge); // liseré nacré : l’œuvre exposée se distingue du mur
    alb = mix(alb, vec3(1., .96, .92), accent * .85);
-   vec3 c = lit(alb, vW, normalize(vN), inImg, edge, uLift);
+   vec3 c = lit(alb, vW, normalize(vN), inImg, edge, uLift) + glass(vUv, vW, normalize(vN)) * inImg * (1. - uLift * .6);
    c *= mix(1., .3, uOther);
    gl_FragColor = linearToOutputTexel(vec4(mix(fogged(c, vW), c, uLift), 1.));
   }`;
@@ -282,33 +292,57 @@ function setup() {
    uniform sampler2D uWall; uniform vec3 uFocusCol; uniform vec3 uFocusPos; uniform float uFocusAmt; uniform vec3 uEntry; uniform float uEntryAmt; uniform vec3 uVisitor;
    varying vec3 vW;
    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+   // parquet en point de Hongrie (chevrons à 45°), teinté du vert de l’accueil ; joints et fil du bois antialiasés, fondus au loin
+   vec3 wood(vec2 p, out float seam){
+    const float CW = .62, PWY = .17;
+    float cx = p.x / CW, ci = floor(cx), lx = fract(cx) * CW;
+    float lxs = mod(ci, 2.) < 1. ? lx : CW - lx;
+    float d = (p.y + lxs) / PWY, pi = floor(d), ld = fract(d);
+    float fwd = fwidth(d), fwx = fwidth(cx), far = smoothstep(.25, .8, fwd);
+    float sl = 1. - smoothstep(0., fwd * 1.1 + .011, min(ld, 1. - ld));
+    float sc = 1. - smoothstep(0., fwx * 1.1 + .003, min(fract(cx), 1. - fract(cx)));
+    seam = max(sl, sc) * (1. - far);
+    float h = hash(vec2(ci, pi)), h2 = hash(vec2(pi * 1.7, ci + 3.1));
+    float along = (p.y - lxs) * 1.4142;
+    float grain = sin((ld * 6. + sin(along * 1.7 + h * 6.28) * 1.1 + h2 * 11.) * 3.14159);
+    float vein = smoothstep(.82, 1., abs(sin((ld * 3. + sin(along * .9 + h2 * 6.) * .6) * 3.14159))); // veines plus sombres
+    float fibre = hash(vec2(floor(along * 55.), pi + ci * 31.)) - .5;
+    vec3 base = mix(vec3(.0028, .016, .0105), vec3(.0125, .045, .027), h * .8 + h2 * .2); // vert lisière profond, une teinte par lame
+    base *= mix(vec3(1.12, .94, 1.), vec3(.86, 1.06, 1.02), h2); // lames plus olive ou plus sapin
+    base *= 1. + (.2 * grain + .08 * fibre - .28 * vein) * (1. - far);
+    return mix(base, vec3(.0068, .027, .017), far);
+   }
    void main(){
     vec2 p = vW.xz; float dWall, s;
     if (p.y > ${ZC.toFixed(2)}) { dWall = ${VR.toFixed(2)} - abs(p.x); float t = clamp((${Z_IN.toFixed(1)} - p.y) / ${(Z_IN - ZC).toFixed(2)}, 0., 1.); s = p.x < 0. ? t * .35 : 1. - t * .35; }
     else { vec2 q = p - vec2(0., ${ZC.toFixed(2)}); dWall = ${VR.toFixed(2)} - length(q); s = .5 + atan(q.x, -q.y) / 3.14159 * .3; }
-    vec3 col = vec3(.0045, .0105, .0078); // sol : nuit verte de l’accueil
-    float kd = length(p - uKey.xz);
-    col += uKeyCol * (exp(-kd * kd / 70.) * .05 + exp(-kd * kd / 7.) * .1); // faisceau d’exposition, plus serré
+    float seam; vec3 alb = wood(p, seam);
+    float kd = length(p - uKey.xz), beam = exp(-kd * kd / 70.) * .05 + exp(-kd * kd / 7.) * .1; // faisceau d’exposition, plus serré
+    vec3 col = alb * (.42 + 13. * beam * uKeyCol); // le bois éclairé par le faisceau
+    col += mix(uKeyCol, vec3(.62, .95, .84), .35) * beam * .5 * (1. - seam * .7); // vernis : reflet du faisceau, teinté menthe
     vec3 wc = texture2D(uWall, vec2(s, .5)).rgb;
     float dw = max(dWall, 0.);
-    col += wc * (exp(-dw * .6) * .085 + exp(-dw * 2.2) * .06) * (.6 + .4 * exp(-kd * kd / 120.)); // sol lustré : reflet coloré des œuvres
+    col += wc * (exp(-dw * .45) * .11 + exp(-dw * 2.2) * .07) * (.6 + .4 * exp(-kd * kd / 120.)) * (1. - seam * .6); // parquet vernis : reflet coloré des œuvres
+    vec3 V = normalize(uCam - vW); float fres = pow(1. - clamp(V.y, 0., 1.), 4.); // vernis : rasant, le parquet devient miroir
+    col += wc * fres * .16 * (1. - seam * .8);
     col *= mix(.35, 1., smoothstep(.0, 1.3, dWall));
     float fd = length(p - uFocusPos.xz);
-    col += uFocusCol * uFocusAmt * exp(-fd * fd / 10.) * .09;
+    col += uFocusCol * uFocusAmt * exp(-fd * fd / 10.) * .13;
     float vd = length(p - uVisitor.xz);
     col *= mix(.55, 1., smoothstep(.25, 1.6, vd));
     col += vec3(.78, .95, .86) * uEntryAmt * exp(-pow(length(p - uEntry.xz), 2.) / 22.) * .09;
     if (p.y > ${Z_ARCH.toFixed(2)}) { // parvis : sol sombre, la lumière de la galerie s’échappe par l’arche
      float dz = p.y - ${Z_ARCH.toFixed(2)}, ax = abs(p.x);
      float spill = (1. - smoothstep(${(ARCH_W / 2 - .5).toFixed(2)} + dz * .3, ${(ARCH_W / 2 + .7).toFixed(2)} + dz * .55, ax)) * exp(-dz * .2);
-     col = vec3(.0035, .0078, .0058) + vec3(.86, .95, .84) * spill * (.06 + .05 * exp(-dz * .9));
+     col = alb * .5 + vec3(.86, .95, .84) * spill * (.06 + .05 * exp(-dz * .9)) * (1. - seam * .5);
      col *= mix(.4, 1., smoothstep(.0, .7, dz + step(ax, ${(ARCH_W / 2).toFixed(2)})));
      col *= mix(.5, 1., smoothstep(.2, 1.4, vd));
     }
-    col += (hash(floor(p * 70.)) - .5) * .006;
+    col *= 1. - seam * .42;
     col *= mix(1., .55, uDim);
     gl_FragColor = linearToOutputTexel(vec4(fogged(col, vW), 1.));
-   }`
+   }`,
+  extensions: {derivatives: true}
  }));
  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, (FLOOR_Z1 + FLOOR_Z0) / 2); scene.add(floor);
 
@@ -676,6 +710,10 @@ function loadTexture(path, {srgb = true, mips = true} = {}) {
  });
 }
 const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, {timeout: 900}) : setTimeout(fn, 60));
+// travail GPU différable (œuvres en haute définition) : seulement quand on ne défile pas, sinon il fait sauter des images
+let lastScroll = 0;
+addEventListener('scroll', () => { lastScroll = performance.now(); }, {passive: true});
+const calme = (max = 6000) => new Promise(r => { const t0 = performance.now(); const f = () => performance.now() - lastScroll > 260 || performance.now() - t0 > max ? idle(r) : setTimeout(f, 120); f(); });
 async function preload() {
  if (fileMode && !window.art) await new Promise(r => { const s = document.createElement('script'); s.src = 'art.js'; s.onload = s.onerror = r; document.head.append(s); });
  const big = !fileMode && !mobile && quality > 0 && renderer.capabilities.maxTextureSize >= 4096 && innerWidth * (devicePixelRatio || 1) > 1700; // atlas 4096 réservé aux écrans denses
@@ -696,7 +734,7 @@ async function preload() {
   await new Promise(r => idle(r)); warm(); performance.mark('galerie:prechauffe');
   invalidate();
   for (const p of PROJECTS) {
-   const t = await loadTexture(p.src); await new Promise(r => idle(r)); performance.mark('galerie:oeuvre-' + p.key); renderer.initTexture(t);
+   const t = await loadTexture(p.src); await calme(); performance.mark('galerie:oeuvre-' + p.key); renderer.initTexture(t);
    const u = focus[PROJECTS.indexOf(p)].material.uniforms; u.uMap.value = t; u.uUv.value.set(0, 0, 1, 1); invalidate();
   }
  } catch (e) { console.warn('Texture', e); }
