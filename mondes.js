@@ -278,12 +278,13 @@ const campus = {
  thread: {
   dots: 150,
   points(ctx) {
-   const {root, vh, W, mob} = ctx, r0 = root.getBoundingClientRect(), side = mob ? W * .045 : W * .03;
+   const {root, vh, W, mob} = ctx, r0 = root.getBoundingClientRect(), side = mob ? 8 : W * .03; // téléphone : collée au bord, jamais sur le texte
    const S = k => ctx.scene(k), top = s => s.el.getBoundingClientRect().top - r0.top;
    const gap = k => { const h = root.querySelector(`#part-${k} .w-head`); if (!h) return []; const r = h.getBoundingClientRect(), t = h.querySelector('h3').getBoundingClientRect(), q = h.querySelector(':scope > p'); const x = mob ? side : q ? (t.right + q.getBoundingClientRect().left) / 2 - r0.left : W * .5; return [[x, r.top - r0.top + r.height * .3], [x, r.top - r0.top + r.height * .92]]; };
    const pin = k => { const s = S(k); if (!s) return []; const t = top(s); return [[side, t + vh * .3], [side, t + s.el.offsetHeight - vh * .4]]; };
    const intro = S('intro'), it = top(intro) + intro.el.offsetHeight;
-   return [[W * .5, it - vh * .2], [mob ? side : W * .5, it + vh * .25],
+   // téléphone : la ligne rejoint le bord dès la fin de l’intro, avant le premier paragraphe
+   return [[W * .5, it - vh * .2], mob ? [side, it + 40] : [W * .5, it + vh * .25],
     ...gap('logotype'), ...pin('signe'), ...gap('couleurs'), ...pin('bandes'), ...gap('edition'), ...pin('rail'), ...gap('signaletique'),
     ctx.at('.cp-totems', mob ? .06 : .5, .1), ctx.at('.cp-parc', 0, .5)];
   }
@@ -410,7 +411,8 @@ const liennum = {
   const s = ctx.scene('courbe'); if (!s) return;
   const svg = s.el.querySelector('.ln-graph'), r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
   const W = 1000, H = Math.max(80, W * r.height / r.width), m = Math.min(16, H * .1), b = (H - 2 * m) / 3;
-  const pts = SCENES.map(([, , v], i) => [36 + i * (W - 72) / 9, m + (1 - v) * (H - 2 * m)]);
+  const x0 = ctx.mob ? 26 : W * .12, x1 = W - 26; // à gauche, la place des étiquettes Confiance / Hésitation / Stress
+  const pts = SCENES.map(([, , v], i) => [x0 + i * (x1 - x0) / 9, m + (1 - v) * (H - 2 * m)]);
   svg.setAttribute('viewBox', `0 0 ${W} ${H.toFixed(1)}`);
   svg.innerHTML = ['confiance', 'doute', 'stress'].map((z, k) => `<rect class="z-${z}" x="0" y="${(m + k * b).toFixed(1)}" width="${W}" height="${b.toFixed(1)}" rx="6"/>`).join('')
    + `<path class="ln-trace" d="${pts.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ')}" pathLength="1"/>`
