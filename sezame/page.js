@@ -16,7 +16,8 @@ $$('.trio figure,.embr').forEach(e => io.observe(e));
 /* onglets : article et e-mails */
 $$('[data-tabs]').forEach(z => { const bs = $$('[data-t]', z), ps = $$('[data-p]', z); bs.forEach(b => b.onclick = () => { bs.forEach(x => x.setAttribute('aria-pressed', x === b)); ps.forEach(p => p.hidden = p.dataset.p !== b.dataset.t); }); });
 /* post LinkedIn replié */
-const plus = $('#plus'); plus.onclick = () => { const o = $('.post').classList.toggle('ouvert'); plus.setAttribute('aria-expanded', o); plus.textContent = o ? 'Réduire' : 'Lire la suite'; };
+const plus = $('#plus'); plus.onclick = () => { const r = $('#reste'), o = r.hidden; r.hidden = !o; plus.setAttribute('aria-expanded', o); plus.textContent = o ? 'voir moins' : '… voir plus'; };
+const lia = $('#li-aime'); lia.onclick = () => lia.setAttribute('aria-pressed', lia.getAttribute('aria-pressed') !== 'true');
 /* instagram : une image panoramique par carrousel, sept points d’arrêt */
 const IG = {
 dossier: ['Des années de travail ne tiennent pas toujours dans les cases d’une banque. Et vous, qu’est-ce qui bloque votre projet ?', ['Une banque voit un dossier. Il y a plusieurs chemins pour devenir propriétaire.', 'Nous voyons une histoire.', 'Des années de travail. Des économies. Des projets.', 'Et parfois, un simple « non » suffit à tout mettre en attente.', 'Devenir propriétaire ne devrait pas dépendre d’un seul chemin.', 'Emménagez aujourd’hui. Préparez votre achat.', 'Votre histoire mérite une suite. Tester mon éligibilité.']],
@@ -26,7 +27,7 @@ solvable: ['Un refus parle souvent de votre situation du moment. À enregistrer 
 refus: ['C’est la question à poser avant de signer. Le leasing donne du temps pour préparer un prêt, il ne garantit pas de l’obtenir.', ['Et si la banque refuse encore à la fin ?', 'Vous avez de 6 à 24 mois. Le prix de rachat est connu dès le départ.', 'Le prêt est accordé. Vos redevances et votre dépôt servent d’apport.', 'Le prêt est refusé. Vous quittez le logement. Le dépôt et les redevances ne sont pas récupérés. Une indemnité de 1 % du prix peut s’ajouter.', 'On prépare la fin dès le début. Votre dossier est étudié avant l’achat.', 'Trois questions avant de signer : l’écart de prix, ce qui manque au dossier, le nombre de mois.', 'Où en est votre projet ? Quatre questions pour une première réponse.']]};
 const rail = $('#rail'), piste = $('.piste'), pano = $('#pano'), dots = $('#dots'), aime = $('#aime'), garde = $('#garde'), coeur = $('.coeur'), N = 7, gouts = {}, src = c => `/sezame/media/reseaux/${c}.webp`;
 piste.insertAdjacentHTML('beforeend', '<i></i>'.repeat(N)); dots.innerHTML = '<i></i>'.repeat(N);
-let post = 'dossier', act = -1, larg = 0; const pas = () => rail.clientWidth;
+let post = 'loyer', act = -1, larg = 0; const pas = () => rail.clientWidth;
 const maj = () => { const k = Math.max(0, Math.min(N - 1, Math.round(rail.scrollLeft / pas()))); if (k === act) return; act = k; $('#cpt').textContent = k + 1 + '/' + N; [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k)); $('#pv').disabled = k === 0; $('#nx').disabled = k === N - 1; $('#dit').textContent = `Image ${k + 1} sur ${N}. ${IG[post][1][k]}`; };
 const va = (k, doux = true) => rail.scrollTo({left: Math.max(0, Math.min(N - 1, k)) * pas(), behavior: doux && !calme ? 'smooth' : 'instant'});
 const etat = () => { const g = gouts[post] || {}; aime.setAttribute('aria-pressed', !!g.a); garde.setAttribute('aria-pressed', !!g.g); };
@@ -49,7 +50,7 @@ const note = (c, v) => { (gouts[post] ||= {})[c] = v; etat(); };
 aime.onclick = () => note('a', !gouts[post]?.a); garde.onclick = () => note('g', !gouts[post]?.g);
 let der = 0, dx = 0; rail.addEventListener('click', e => { if (e.timeStamp - der < 320 && Math.abs(e.clientX - dx) < 40) { note('a', true); coeur.classList.remove('on'); void coeur.getBoundingClientRect(); coeur.classList.add('on'); der = 0; } else { der = e.timeStamp; dx = e.clientX; } });
 /* première apparition : l’image glisse un peu pour montrer qu’elle continue */
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (!calme && act === 0) pano.decode().then(() => piste.classList.add('inv')).catch(() => {}); Object.keys(IG).slice(1).forEach((c, i) => setTimeout(() => { new Image().src = src(c); }, 1500 + i * 700)); } }, {threshold: .6}).observe($('.vue'));
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (!calme && act === 0) pano.decode().then(() => piste.classList.add('inv')).catch(() => {}); Object.keys(IG).filter(c => c !== post).forEach((c, i) => setTimeout(() => { new Image().src = src(c); }, 1500 + i * 700)); } }, {threshold: .6}).observe($('.vue'));
 /* film : format choisi selon l’écran, lecture avec le son au clic */
 const film = $('#film'), vid = $('#vid'), lire = $('#lire'), fb = $$('[data-f]', film);
 const format = f => { vid.pause(); vid.controls = false; lire.hidden = false; film.classList.toggle('v', f === '9x16'); fb.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); vid.poster = `/sezame/media/reseaux/film-${f}.webp`; vid.src = `/sezame/media/reseaux/film-${f}.mp4`; };
