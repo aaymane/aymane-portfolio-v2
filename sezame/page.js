@@ -22,7 +22,7 @@ $$('#cles button').forEach(b => { const on = () => fen.dataset.vu = b.dataset.k,
 /* recherche Google */
 const Q = [['les pièges de la location accession', ['CDC Habitat', 'Logimanche', 'Empruntis'], [3], '<b>3<sup>e</sup> résultat.</b> Pour le prix figé, Google cite CDC Habitat. Chez vous, cette partie est vide.'],
  ['salaire minimum location accession', ['Proprietairemaintenant.fr', 'Pierre Passion', 'aide-logement-social.fr'], [], '<b>Absent de la première page.</b> Votre FAQ contient pourtant une réponse simple.'],
- ['location vente maison', ['Generali', 'Action Logement', 'Century 21'], [11, 12, 13, 14, 15, 16, 17, 18, 19, 20], '<b>Deuxième page.</b> Semrush voyait le guide 6<sup>e</sup> le 2 décembre. La place bouge encore.']];
+ ['location vente maison', ['Generali', 'Action Logement', 'CAFPI'], [11, 12, 13, 14, 15, 16, 17, 18, 19, 20], '<b>Deuxième page.</b> Semrush voyait le guide 6<sup>e</sup> le 2 décembre. La place bouge encore.']];
 const serp = $('#serp'), q = $('#q'), p1 = $('#p1'), p2 = $('#p2'); let frappe;
 const place = r => [p1, p2].forEach((p, j) => p.innerHTML = Array.from({length: 10}, (_, i) => { const n = j * 10 + i + 1; return `<i class="${r.includes(n) ? 'nous' : ''}"></i>`; }).join(''));
 place(Q[0][2]);
