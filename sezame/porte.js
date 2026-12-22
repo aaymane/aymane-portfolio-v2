@@ -1,19 +1,19 @@
 /* La maison : la porte s’ouvre en 547 jours, puis le toit et cinq rayons forment le logo Sezame. */
 (() => {
 const sec = document.getElementById('porte'), scn = sec.querySelector('.scene'), caps = [...sec.querySelectorAll('.cap')];
-const flood = document.getElementById('flood'), jour = document.getElementById('jour'), num = jour.querySelector('b'), jauge = jour.querySelector('i');
+const jour = document.getElementById('jour'), num = jour.querySelector('b'), jauge = jour.querySelector('i');
 const labels = [...sec.querySelectorAll('.ray')];
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
-const prog = () => calme ? 0 : cl(-sec.getBoundingClientRect().top / (sec.offsetHeight - innerHeight));
+/* l’animation s’arrête sur le logo et y reste un instant */
+const prog = () => { if (calme) return 0; const x = cl(-sec.getBoundingClientRect().top / (sec.offsetHeight - scn.offsetHeight)); return x < .8 ? x * .95 : .76 + (x - .8) * .4; };
 let dernier = -1;
 const ui = p => {
-  const k = p < .15 ? 0 : p < .33 ? 1 : p < .5 ? 2 : p < .65 ? 3 : p < .87 ? 4 : -1;
+  const k = p < .13 ? 0 : p < .64 ? 1 : 2;
   caps.forEach((c, i) => { c.classList.toggle('on', i === k); c.inert = i !== k; });
-  jour.classList.toggle('on', k > 0 && k < 4);
+  jour.classList.toggle('on', k === 1);
   const d = Math.round(547 * sm(.2, .6, p)); if (d !== dernier) { num.textContent = d; jauge.style.transform = `scaleX(${d / 547})`; dernier = d; }
-  labels.forEach((l, i) => l.classList.toggle('on', p > .68 + i * .018 && p < .87));
-  flood.style.opacity = sm(.9, .985, p);
+  labels.forEach((l, i) => l.classList.toggle('on', p > .68 + i * .014));
 };
 let gl = () => ui(prog());
 try {
@@ -112,7 +112,7 @@ try {
     cam.lookAt(0, mix(mix(2.05, 3.15, c), 1.15, z), mix(0, -4, z));
     const dx = (port ? 0 : -.2) * (1 - c), dy = port ? .17 * (1 - z) : .07 * c * (1 - z);
     cam.setViewOffset(w, h, dx * w, dy * h, w, h); cam.updateMatrixWorld(); r.render(s, cam);
-    if (!port && p > .64 && p < .9) labels.forEach((l, i) => { v.copy(bout[i]).project(cam); l.style.transform = `translate(${(v.x * .5 + .5) * w}px,${(-v.y * .5 + .5) * h}px)`; });
+    if (!port && p > .64) labels.forEach((l, i) => { v.copy(bout[i]).project(cam); l.style.transform = `translate(${(v.x * .5 + .5) * w}px,${(-v.y * .5 + .5) * h}px)`; });
   };
   const tick = () => { raf = 0; const t = prog(); cur += (t - cur) * .14; if (Math.abs(t - cur) < .0004) cur = t; ui(cur); if (scn.getBoundingClientRect().bottom > 0) rend(); if (cur !== t || Math.abs(mx - tx) + Math.abs(my - ty) > .004) gl(); };
   gl = () => { if (!raf) raf = requestAnimationFrame(tick); };
