@@ -105,3 +105,13 @@
 .rgi img{height:auto;object-fit:contain}@media(max-width:899px){.rg2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:700px){.rg2{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:900px){.trois-ia{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(36px,6vw,88px);max-width:980px}}
 @media(max-width:700px){.rg2 .nav button{white-space:nowrap;padding-inline:12px}.rg2 .nav #qav{flex:0 1 auto}}
+/* téléphone : le bouton et ce qu’il change tiennent dans le même écran */
+@media(max-width:700px){
+.rg2{display:flex;flex-direction:column;overflow:visible;padding-bottom:0}.rg2 .ecr{display:contents}.rg2 .barre{order:1;padding:14px 14px 12px;flex-wrap:nowrap;gap:6px}.rg2 .barre .seg button{padding-inline:10px;font-size:14px}.rg2 #chrono{padding-inline:6px}.rgi{order:2}.rg2 .etape{order:3;margin:20px 20px 12px}.rg2 .aides{order:4;margin:0 20px 18px}
+.rg2 .nav{order:5;position:sticky;bottom:0;z-index:3;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#06142c;border-top:1px solid #ffffff1f;border-radius:0 0 18px 18px}
+.mt-table{order:1;border-top:0}.mt-fiche{order:2;min-height:290px;border-top:1px solid #ffffff1f}
+#courtiers .duo{display:flex;flex-direction:column;align-items:stretch}#courtiers .duo .tete{display:contents}#courtiers .duo .acc{order:1;margin-bottom:18px}#courtiers .duo .post{order:2}#courtiers .duo .fiche{order:3}
+.fen5 .nav5{max-height:calc(100svh - 128px);overflow:hidden}.voile ol{font-size:24px}
+.pl .mep{display:grid;overflow:visible;margin:0;padding:0;gap:0}.pl .mep li{width:auto;padding:14px 0 16px}
+}
+@media(max-width:700px){#scenes{display:block;overflow:visible;margin:22px 0 0;padding:0}#scenes li{padding:0 0 22px 28px;border-top:0;border-left:2px solid #ffffff38;margin-left:7px}#scenes li:before{top:4px;left:-8px}#scenes li:last-child{padding-bottom:0;border-color:transparent}}

@@ -31,6 +31,8 @@ const Q = [
 {e: 'Les mois de leasing', g: "Film à 1:15, newsletter pour les clients en leasing.", q: 'Quel mois a été le plus difficile ?', p: 'La question suppose qu’il y en a eu un. J’obtiens du vrai, pas « tout s’est bien passé ».', v: 0, m: 4, r: ['« Qu’est-ce que vous avez arrêté d’acheter, ce mois-là ? »', '« Et à ce moment-là, votre activité en était où ? »', '« Qui avez-vous appelé chez Sezame, et pour quelle réponse ? »']},
 {e: 'Le rachat', g: "Film à 1:50, LinkedIn pour les courtiers et les CGP.", q: 'Qu’est-ce qui avait changé dans votre dossier au deuxième rendez-vous à la banque ?', p: 'C’est la preuve que le temps a servi. Ce passage intéresse aussi les courtiers et les CGP.', v: 1.5, m: 5, r: ['« En sortant, vous avez appelé qui ? »', '« Et vos amis, vous leur avez dit comment, cette fois ? »', '« La pochette rouge, elle est où aujourd’hui ? »']},
 {e: 'Le mot de la fin', g: "Fin du film, citation en haut de la page du site.", q: 'Que diriez-vous à quelqu’un qui reçoit sa lettre de refus ce matin ?', p: 'Une phrase qui tient seule, pour finir la vidéo et ouvrir la page du site.', v: 1, m: 3, r: ['« Dites-le comme à une amie, en me regardant. »', '« Parfait. La même chose, deux fois plus court ? »', '« Et si cette personne se méfie, comme vous ? »']}];
+/* téléphone : ce qui change reste toujours à l’écran */
+const tel = matchMedia('(max-width:700px)'), voir = (e, force) => { if (!tel.matches) return; const r = e.getBoundingClientRect(); if (force || r.top < 56 || r.bottom > innerHeight) scrollTo({top: scrollY + r.top - 66, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
 let who = 0, visio = true, k = 0, liste = []; const vus = new Set();
 const roles = $('.roles'), role = $('#role'), plan = $('#plan');
 roles.innerHTML = P.map((p, i) => `<button data-i="${i}"><b>${p.n}</b><span>${p.r}</span></button>`).join('');
@@ -39,10 +41,10 @@ const montre = () => { const p = P[who]; $$('button', roles).forEach((b, i) => b
 const quest = () => { const q = liste[k]; vus.add(q.e); $('#etape').textContent = ty(`Question ${k + 1} sur ${liste.length}, ${String(visio ? q.v : q.m).replace('.', ',')} min`); $('#qimg').src = `/sezame/cas/media/q-${Q.indexOf(q) + 1}.webp`; $('#question').textContent = ty(q.q); $('#pourquoi').textContent = ty(q.p); $('#relt').textContent = `Ma relance pour ${P[who].n}`; $('#relance').textContent = ty(q.r[who]); $('#rush').textContent = ty(q.g);
   $('#qav').disabled = !k; $('#qap').disabled = k === liste.length - 1; $$('button', plan).forEach((b, i) => { i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.classList.toggle('vu', vus.has(liste[i].e)); }); };
 const duree = v => { const e = liste[k]?.e; visio = v; liste = Q.filter(q => !v || q.v); k = Math.max(0, liste.findIndex(q => q.e === e)); $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === v)); plan.innerHTML = liste.map((q, i) => `<li><button data-k="${i}"><span>${q.e}</span><span>${String(v ? q.v : q.m).replace('.', ',')} min</span></button></li>`).join(''); };
-const va = n => { k = Math.max(0, Math.min(liste.length - 1, n)); quest(); };
+const va = n => { k = Math.max(0, Math.min(liste.length - 1, n)); quest(); voir($('.rgi')); };
 roles.onclick = e => { const b = e.target.closest('button'); if (b) { who = +b.dataset.i; montre(); } };
 plan.onclick = e => { const b = e.target.closest('button'); if (b) va(+b.dataset.k); };
-$$('[data-v]').forEach(b => b.onclick = () => { duree(b.dataset.v === '1'); quest(); });
+$$('[data-v]').forEach(b => b.onclick = () => { duree(b.dataset.v === '1'); quest(); voir($('.rg2'), true); });
 $('#qav').onclick = () => va(k - 1); $('#qap').onclick = () => va(k + 1);
 $('.regie').addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); va(k + d); } });
 duree(true); montre();
@@ -55,7 +57,7 @@ ch.ondblclick = () => { cum = dep = 0; clearInterval(tic); ch.classList.remove('
 
 /* trois débuts pour le post courtiers */
 const AC = [$('#accroche').textContent, '18 420 € d’apport en 12 mois.\n\nC’est ce qu’a constitué un foyer qui n’avait pas assez d’apport pour un prêt. Il habitait déjà le logement qu’il voulait acheter.', 'Que devient votre client une fois que la banque a dit non ?\n\nIl a des revenus, il a trouvé son logement, il lui manque de l’apport ou de l’ancienneté.'];
-$$('[data-h]').forEach(b => b.onclick = () => { $$('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#accroche').textContent = ty(AC[+b.dataset.h]); });
+$$('[data-h]').forEach(b => b.onclick = () => { $$('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#accroche').textContent = ty(AC[+b.dataset.h]); voir($('.acc'), $('#accroche').getBoundingClientRect().bottom > innerHeight); });
 /* résultat Google */
 const GO = [['Mon prêt immobilier est refusé | Sezame', 'Prêt immobilier refusé ? Le leasing vous permet d’emménager tout de suite, de consolider votre dossier et de racheter à un prix fixé.'], ['Refus de prêt immobilier : que faire en 2026 ? | Sezame', 'Attestation, délais du compromis, motifs : les étapes après un refus. Et si le projet tient la route, Sezame peut acheter le logement et vous y installer.']];
 const gog = i => { $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === i)); $('#gt').textContent = ty(GO[i][0]); $('#gd').textContent = ty(GO[i][1]); }; $$('[data-s]').forEach(b => b.onclick = () => gog(+b.dataset.s)); gog(0);
@@ -67,15 +69,15 @@ const gog = i => { $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', +b
   const pose = () => { m.style.setProperty('--t', t / FIN); const n = Math.max(0, F.findIndex(f => t < f[0] + f[1])); const i = t >= FIN ? 5 : n; $('#mt-tc').textContent = `${tc(Math.min(t, FIN))} / 2:30`; if (i === k) return; k = i; im.forEach((e, x) => e.classList.toggle('mt-vu', x === i)); m.classList.toggle('mt-fin', i === 5); bt.forEach((b, x) => b.setAttribute('aria-current', x === i)); ['t', 'i', 's', 'q'].forEach((c, x) => $('#mt-' + c).textContent = F[i][x + 2]); };
   const tour = n => { if (!joue) return; t += Math.min(80, n - av) / 100; av = n; if (t >= FIN) { t = FIN; etat(false); } pose(); if (joue) requestAnimationFrame(tour); };
   const etat = v => { joue = v; m.classList.toggle('mt-joue', v); li.setAttribute('aria-label', v ? 'Mettre en pause' : 'Lire le montage'); if (v) { if (t >= FIN) t = 0; av = performance.now(); requestAnimationFrame(tour); } };
-  li.onclick = () => etat(!joue); bt.forEach((b, i) => b.onclick = () => { t = F[i][0]; pose(); if (joue) av = performance.now(); }); pose();
+  li.onclick = () => etat(!joue); bt.forEach((b, i) => b.onclick = () => { t = F[i][0]; pose(); voir($('.mt-ecran')); if (joue) av = performance.now(); }); pose();
   new IntersectionObserver(e => { if (!e[0].isIntersecting && joue) etat(false); }).observe(m); }
 
 /* test de 5 secondes */
 const im = $('#vue5'), so = $('#test source'), vo = $('#voile'), ja = $('#jauge'), cq = $('#cinq'), AL = {avant: 'Haut de page actuel : Votre prêt immobilier a été refusé ?', apres: 'Haut de page réécrit : La banque a refusé votre prêt ? Sezame achète le logement, vous y emménagez.'}; let fin = 0;
 const stop = () => { clearTimeout(fin); vo.hidden = true; ja.classList.remove('on'); cq.disabled = false; cq.textContent = 'Regarder 5 secondes'; };
 const vers = async a => { stop(); $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); so.srcset = `/sezame/cas/media/${a}-m.webp?v=5`; im.src = `/sezame/cas/media/${a}-d.webp?v=5`; im.alt = AL[a]; try { await im.decode(); } catch {} };
-$$('[data-a]').forEach(b => b.onclick = () => vers(b.dataset.a));
-cq.onclick = () => { stop(); $('.nav5').scrollIntoView({block: 'nearest'}); cq.disabled = true; cq.textContent = 'Regarde bien'; void ja.offsetWidth; ja.classList.add('on'); fin = setTimeout(() => { stop(); vo.hidden = false; $('#revoir').focus({preventScroll: true}); }, 5000); };
+$$('[data-a]').forEach(b => b.onclick = () => { vers(b.dataset.a); voir($('.tbar'), true); });
+cq.onclick = () => { stop(); tel.matches ? voir($('.fen5'), true) : $('.nav5').scrollIntoView({block: 'nearest'}); cq.disabled = true; cq.textContent = 'Regarde bien'; void ja.offsetWidth; ja.classList.add('on'); fin = setTimeout(() => { stop(); vo.hidden = false; $('#revoir').focus({preventScroll: true}); }, 5000); };
 $('#revoir').onclick = stop; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); new Image().src = `/sezame/cas/media/apres-${matchMedia('(max-width:700px)').matches ? 'm' : 'd'}.webp?v=5`; } }, {rootMargin: '400px'}).observe($('#test'));
 
 /* scène : les polices servent aussi à dessiner la lettre */
