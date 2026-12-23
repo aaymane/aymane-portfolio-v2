@@ -104,3 +104,4 @@
 .rg2 .plan{grid-template-columns:repeat(auto-fit,minmax(212px,1fr))}.rg2 .plan span{white-space:nowrap}@media(max-width:700px){.da .mep{display:grid;overflow:visible;margin:0;padding:0}.da .mep li{padding:14px 0 16px;width:auto}}
 .rgi img{height:auto;object-fit:contain}@media(max-width:899px){.rg2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:700px){.rg2{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:900px){.trois-ia{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(36px,6vw,88px);max-width:980px}}
+@media(max-width:700px){.rg2 .nav button{white-space:nowrap;padding-inline:12px}.rg2 .nav #qav{flex:0 1 auto}}
