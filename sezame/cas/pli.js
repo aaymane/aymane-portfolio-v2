@@ -76,11 +76,11 @@ const paysage = M => { const T = M.T, g = new T.Group(); M.s.add(g); const m = c
 const hero = sec => { const sc = sec.querySelector('.scene'), caps = [...sec.querySelectorAll('.cap')], calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const but = () => calme ? 1 : clamp(-sec.getBoundingClientRect().top / Math.max(1, sec.offsetHeight - sc.offsetHeight));
   let p = but(), vu = true, act = -1, survol = -1, chaud = 0, W = 0, HH = 0, t0 = performance.now(), sale = true;
-  const ui = () => { const k = p < .14 ? 0 : p < .58 ? 1 : 2; if (k !== act) { act = k; caps.forEach((c, i) => { c.classList.toggle('on', i === k); c.inert = i !== k; }); sec.classList.toggle('soir', k === 2); } };
+  const ui = () => { const k = p < .14 ? 0 : p < .52 ? 1 : 2; if (k !== act) { act = k; caps.forEach((c, i) => { c.classList.toggle('on', i === k); c.inert = i !== k; }); sec.classList.toggle('soir', k === 2); } };
   ui(); let dessine = () => {};
   try { const M = monde(sec.querySelector('canvas'), {etendue: 5.5}), {r, s, cam} = M, f = M.neuve(), V = volume(M, f), P = paysage(M); f.creuse = true; s.add(f); let port = false;
     const taille = () => { W = sc.clientWidth; HH = sc.clientHeight; port = W < HH * .95; r.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); sale = true; }; new ResizeObserver(taille).observe(sc); taille();
-    dessine = t => { const pose = sm(.08, .4, p), v = sm(.4, .6, p), n = sm(.42, .66, p); f.plie(sm(.08, .3, p), sm(.15, .38, p)); f.efface(sm(.36, .5, p));
+    dessine = t => { const pose = sm(.08, .4, p), v = sm(.4, .6, p), n = sm(.46, .6, p); f.plie(sm(.08, .3, p), sm(.15, .38, p)); f.efface(sm(.36, .5, p));
       const o = FEN.map((_, i) => sm(.6 + i * .05, .73 + i * .05, p)), po = sm(.8, .94, p); FEN.forEach((_, i) => f.ouvre(i, o[i])); f.porte(po); V.pose(v); V.allume(o.map((x, i) => x * (survol < 0 ? 1 : survol === i ? 1 + .5 * chaud : 1 - .72 * chaud)), po); P.pose(n, sm(.5, .84, p));
       const arr = sm(0, 1, (t - t0) / 1100); M.nuit(n); f.position.set(port ? .36 * v : 0, (1 - pose) * .42 + (1 - arr) * .8, .3 * v); f.rotation.set((1 - pose) * -.12, (1 - pose) * -.34 + (1 - arr) * -.5 + pose * (1 - v) * .1 + v * .5, (1 - pose) * .055);
       const x = port ? 0 : 1.42 - .2 * n, d = port ? 12.8 : 8.7 + .5 * v; cam.position.set(x + (port ? .5 : .3) * (1 - p), 2.05 + .35 * n, d); cam.lookAt(x, port ? .5 : 1.36 + .06 * n, 0); r.render(s, cam); return arr < 1; };
