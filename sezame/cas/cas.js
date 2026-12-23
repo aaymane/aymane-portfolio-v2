@@ -1,0 +1,65 @@
+(() => {
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const ty = s => s.replace(/ ([?!:;%€»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u202f');
+/* signe : quatre réponses, puis la méthode */
+const C = $$('#signe path').map(p => p.getAttribute('d')), ordre = d => ({32: -1, 2: 0, 8: 1, 16: 2, 29: 3, 35: 4})[Math.floor(+d.match(/^M([\d.]+)/)[1])];
+const signe = n => `<svg viewBox="-1 -1 39.2 34" aria-hidden="true">${C.map(d => { const i = ordre(d); return `<path d="${d}" class="${i < 0 ? 'toit' : 'ry ' + (i < n ? 'al' : '') + (i === n - 1 ? ' ici' : '')}"/>`; }).join('')}</svg>`;
+$$('[data-signe]').forEach(e => e.innerHTML = signe(+e.dataset.signe));
+const suivi = $('.suivi'), ou = $('#ou'), secs = $$('[data-nom]'), liens = $$('.liens a'); let ici = -1;
+const suit = () => { suivi.classList.toggle('on', secs[0].getBoundingClientRect().top < 80); let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; }); k = Math.min(k, 4);
+  if (k !== ici) { ici = k; $('[data-signe]', suivi).innerHTML = signe(k + 1); ou.textContent = secs[k].dataset.nom; liens.forEach((l, i) => i === k ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); } };
+addEventListener('scroll', suit, {passive: true}); addEventListener('resize', suit); suit();
+/* posts LinkedIn */
+$$('.post').forEach(p => { const b = $('.plus', p), r = $('.reste', p), a = $('.aime', p); b.onclick = () => { const o = r.hidden; r.hidden = !o; b.setAttribute('aria-expanded', o); b.textContent = o ? 'voir moins' : '… voir plus'; if (!o) p.scrollIntoView({block: 'nearest'}); }; a.onclick = () => a.setAttribute('aria-pressed', a.getAttribute('aria-pressed') !== 'true'); });
+
+/* personnages fictifs ; chiffres des cas réels de hellosezame.com */
+const P = [
+{n: 'Julie', r: 'La réservée', q: '« Oh, vous savez, on a fait comme tout le monde. »', a: '34 ans, en couple, premier achat', t: [['Dit peu', 'Raconte tout', 12], ['Se méfie', 'Fait confiance', 62], ['Fuit la caméra', 'À l’aise', 22]],
+ facile: 'Le logement, le quartier, le prix fixé dès le départ. Des phrases courtes, souvent « on » au lieu de « je ».', cache: 'Elle n’a parlé du refus à personne. Elle avait un crédit à la consommation et elle en a honte.', ouvre: 'Le silence, et les détails concrets : une pièce, une heure, un objet. Les questions sur les sentiments la ferment.', piege: 'Réponds « oui, ça va » et arrête-toi. Vois si je remplis le silence à ta place.', c: [['186 000 €', 'prix du logement'], ['1 860 €', 'dépôt de garantie'], ['1 380 €', 'redevance par mois'], ['18 420 €', 'constitués en 12 mois']], s: 'Cas réel « Apport limité »'},
+{n: 'Thomas', r: 'L’intarissable', q: '« Alors attendez, il faut d’abord que je vous explique mon métier. »', a: '39 ans, indépendant, un coup de cœur', t: [['Dit peu', 'Raconte tout', 94], ['Se méfie', 'Fait confiance', 80], ['Fuit la caméra', 'À l’aise', 90]],
+ facile: 'Son activité, ses clients, la visite de la maison. Il emploie des mots de banquier et fait la promotion de sa société.', cache: 'Il a cru que son chiffre d’affaires suffirait. Il manquait d’ancienneté et avait un prêt étudiant à solder. Le refus l’a vexé.', ouvre: 'Une demande de scène précise, et un cadre : « en une phrase, pour quelqu’un qui n’y connaît rien ».', piege: 'Pars sur ton entreprise pendant une minute. Vois si je te ramène au sujet sans te couper sèchement.', c: [['484 500 €', 'prix du logement'], ['8 600 €', 'dépôt de garantie'], ['2 910 €', 'redevance par mois'], ['12 mois', 'puis propriétaire']], s: 'Cas réel « Indépendant »'},
+{n: 'Hélène', r: 'La prudente', q: '« Cette vidéo, elle va aller où exactement ? »', a: '47 ans, divorcée, une maison à vendre', t: [['Dit peu', 'Raconte tout', 45], ['Se méfie', 'Fait confiance', 10], ['Fuit la caméra', 'À l’aise', 50]],
+ facile: 'Les dates, les montants, ce qu’elle a vérifié avant de signer. Elle a lu chaque ligne du contrat.', cache: 'Au début, elle a trouvé l’offre trop belle. Elle ne veut pas que l’on parle de son ex-mari.', ouvre: 'Des règles claires avant de commencer, et le droit de critiquer. Quand on accepte son doute, elle devient la plus convaincante des trois.', piege: 'Dis quelque chose de négatif sur Sezame. Vois si je le contourne ou si je creuse.', c: [['280 300 €', 'prix du logement'], ['12 760 €', 'dépôt de garantie'], ['1 100 €', 'redevance par mois'], ['12 mois', 'puis propriétaire']], s: 'Cas réel « Prêt relais »'}];
+/* v : durée en visio (0 = pas posée), m : durée au tournage */
+const Q = [
+{e: 'Hors caméra', q: 'Qu’est-ce que vous ne voulez pas voir dans cette vidéo ?', p: 'Le client pose ses limites. Il se détend et je n’aurai rien à couper après coup.', v: 1, m: 3, r: ['« Le montant de vos crédits, on peut le laisser de côté. »', '« Et ce que vous aimeriez vraiment qu’on retienne ? »', '« Votre vie de famille reste en dehors. Je vous montre le montage avant tout le monde. »']},
+{e: 'Le premier soir', q: 'Racontez-moi votre premier soir dans ce logement.', p: 'Une question facile et heureuse, pour démarrer. Elle donne souvent la première image du montage.', v: 1.5, m: 4, r: ['Je laisse trois secondes de silence, puis : « Vous avez mangé quoi ? »', '« Restons dans la cuisine : qui était là, à quelle heure ? »', '« Quel est le premier carton que vous avez ouvert ? »']},
+{e: 'La recherche', q: 'Où viviez-vous quand vous avez commencé à chercher ?', p: 'On comprend ce qu’il y avait à gagner. Sans ce point de départ, l’arrivée ne raconte rien.', v: 0, m: 3, r: ['« Qu’est-ce qui manquait, là-bas ? »', '« Et vous travailliez où, dans cet appartement ? »', '« Qu’est-ce qui vous a décidée à acheter maintenant ? »']},
+{e: 'Le refus', q: 'Le jour où la banque a dit non, vous étiez où ?', p: 'Un lieu ramène le souvenir mieux que « qu’avez-vous ressenti ? ». Un visiteur refusé doit se reconnaître ici.', v: 1.5, m: 5, r: ['« À qui l’avez-vous dit en premier ? » Si elle ne répond pas, je passe et j’y reviens.', '« Quels mots exacts le banquier a-t-il employés ? »', '« Que vous a-t-on donné comme raison, par écrit ? »']},
+{e: 'Le doute', q: 'Quand vous avez découvert Sezame, qu’est-ce qui vous a fait hésiter ?', p: 'Le spectateur hésite aussi. Un témoignage sans doute ressemble à une publicité.', v: 1.5, m: 4, r: ['« Beaucoup de gens pensent à une arnaque. Et vous ? »', '« Qu’est-ce que vous avez demandé à votre comptable, ou à un proche ? »', '« Qu’avez-vous vérifié avant de signer ? Prenez le temps. »']},
+{e: 'La règle du jeu', q: 'Si vous n’aviez pas pu racheter, que se passait-il ?', p: 'Le client explique lui-même la perte du dépôt et des redevances. C’est plus honnête, et plus clair qu’une mention en bas de page.', v: 1, m: 3, r: ['« Vous y pensiez souvent ? »', '« En une phrase, pour quelqu’un qui n’y connaît rien ? »', '« Est-ce qu’on vous l’avait dit assez clairement ? »']},
+{e: 'Les mois de leasing', q: 'Quel mois a été le plus difficile ?', p: 'La question suppose qu’il y en a eu un. J’obtiens du vrai, pas « tout s’est bien passé ».', v: 0, m: 4, r: ['« Qu’est-ce que vous avez arrêté d’acheter, ce mois-là ? »', '« Et à ce moment-là, votre activité en était où ? »', '« Qui avez-vous appelé chez Sezame, et pour quelle réponse ? »']},
+{e: 'Le rachat', q: 'Qu’est-ce qui avait changé dans votre dossier au deuxième rendez-vous à la banque ?', p: 'C’est la preuve que le temps a servi. Ce passage intéresse aussi les courtiers et les CGP.', v: 1.5, m: 5, r: ['« Vous vous souvenez du moment où il a dit oui ? »', '« Donnez-moi une seule chose, la plus importante. »', '« Quelle date avez-vous retenue ? Pourquoi celle-là ? »']},
+{e: 'Le mot de la fin', q: 'Que diriez-vous à quelqu’un qui reçoit sa lettre de refus ce matin ?', p: 'Une phrase qui tient seule, pour finir la vidéo et ouvrir la page du site.', v: 1, m: 3, r: ['« Dites-le comme à une amie, en me regardant. »', '« Parfait. La même chose, deux fois plus court ? »', '« Et si cette personne se méfie, comme vous ? »']}];
+let who = 0, visio = true, k = 0, liste = []; const vus = new Set();
+const roles = $('.roles'), role = $('#role'), plan = $('#plan');
+roles.innerHTML = P.map((p, i) => `<button data-i="${i}"><b>${p.n}</b><span>${p.r}</span></button>`).join('');
+const montre = () => { const p = P[who]; $$('button', roles).forEach((b, i) => b.setAttribute('aria-pressed', i === who));
+  role.innerHTML = ty(`<div><blockquote>${p.q}</blockquote><p class="age">${p.n}, ${p.a}</p><ul class="traits">${p.t.map(t => `<li><span>${t[0]}</span><span>${t[1]}</span><i style="--v:${t[2]}"></i></li>`).join('')}</ul></div><div class="jeu"><div><h4>Ce que tu dis facilement</h4><p>${p.facile}</p></div><div><h4>Ce que tu gardes pour toi</h4><p>${p.cache}</p></div><div><h4>Ce qui te fait parler</h4><p>${p.ouvre}</p></div><div><h4>Le piège à me tendre</h4><p>${p.piege}</p></div><div class="large chif">${p.c.map(c => `<span><b>${c[0]}</b>${c[1]}</span>`).join('')}<span class="srcc">${p.s}, hellosezame.com. Le caractère est inventé.</span></div></div>`); quest(); };
+const quest = () => { const q = liste[k]; vus.add(q.e); $('#etape').textContent = ty(`${q.e}, ${String(visio ? q.v : q.m).replace('.', ',')} min`); $('#question').textContent = ty(q.q); $('#pourquoi').textContent = ty(q.p); $('#relt').textContent = `Ma relance pour ${P[who].n}`; $('#relance').textContent = ty(q.r[who]);
+  $('#qav').disabled = !k; $('#qap').disabled = k === liste.length - 1; $$('button', plan).forEach((b, i) => { i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.classList.toggle('vu', vus.has(liste[i].e)); }); };
+const duree = v => { const e = liste[k]?.e; visio = v; liste = Q.filter(q => !v || q.v); k = Math.max(0, liste.findIndex(q => q.e === e)); $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === v)); plan.innerHTML = liste.map((q, i) => `<li><button data-k="${i}"><span>${q.e}</span><span>${String(v ? q.v : q.m).replace('.', ',')} min</span></button></li>`).join(''); };
+const va = n => { k = Math.max(0, Math.min(liste.length - 1, n)); quest(); };
+roles.onclick = e => { const b = e.target.closest('button'); if (b) { who = +b.dataset.i; montre(); } };
+plan.onclick = e => { const b = e.target.closest('button'); if (b) va(+b.dataset.k); };
+$$('[data-v]').forEach(b => b.onclick = () => { duree(b.dataset.v === '1'); quest(); });
+$('#qav').onclick = () => va(k - 1); $('#qap').onclick = () => va(k + 1);
+$('.regie').addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); va(k + d); } });
+duree(true); montre();
+/* chronomètre : un appui lance ou met en pause, double appui remet à zéro */
+const ch = $('#chrono'); let cum = 0, dep = 0, tic = 0; const sec = () => Math.floor((cum + (dep ? Date.now() - dep : 0)) / 1000);
+const aff = () => { const s = sec(); $('span', ch).textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; ch.classList.toggle('trop', s >= liste.reduce((a, q) => a + (visio ? q.v : q.m), 0) * 60); };
+ch.onclick = () => { if (dep) { cum += Date.now() - dep; dep = 0; clearInterval(tic); } else { dep = Date.now(); tic = setInterval(aff, 250); } ch.classList.toggle('on', !!dep); ch.setAttribute('aria-label', dep ? 'Mettre le chronomètre en pause' : 'Lancer le chronomètre'); aff(); };
+ch.ondblclick = () => { cum = dep = 0; clearInterval(tic); ch.classList.remove('on'); aff(); };
+
+/* test de 5 secondes */
+const im = $('#vue5'), so = $('#test source'), vo = $('#voile'), ja = $('#jauge'), cq = $('#cinq'), AL = {avant: 'Haut de page actuel : Votre prêt immobilier a été refusé ?', apres: 'Haut de page réécrit : La banque a refusé votre prêt ? Sezame achète le logement, vous y emménagez.'}; let fin = 0;
+const stop = () => { clearTimeout(fin); vo.hidden = true; ja.classList.remove('on'); cq.disabled = false; cq.textContent = 'Regarder 5 secondes'; };
+const vers = async a => { stop(); $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); so.srcset = `/sezame/cas/media/${a}-m.webp`; im.src = `/sezame/cas/media/${a}-d.webp`; im.alt = AL[a]; try { await im.decode(); } catch {} };
+$$('[data-a]').forEach(b => b.onclick = () => vers(b.dataset.a));
+cq.onclick = () => { stop(); $('.nav5').scrollIntoView({block: 'nearest'}); cq.disabled = true; cq.textContent = 'Regarde bien'; void ja.offsetWidth; ja.classList.add('on'); fin = setTimeout(() => { stop(); vo.hidden = false; $('#revoir').focus({preventScroll: true}); }, 5000); };
+$('#revoir').onclick = stop; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); new Image().src = `/sezame/cas/media/apres-${matchMedia('(max-width:700px)').matches ? 'm' : 'd'}.webp`; } }, {rootMargin: '400px'}).observe($('#test'));
+
+/* scène : les polices servent aussi à dessiner la lettre */
+const go = () => Pli.hero($('#pli')); Promise.race([Promise.all(['600 40px Bricolage', '800 40px Bricolage', '400 40px Inter', '600 40px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).then(go, go);
+})();
