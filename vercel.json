@@ -5,6 +5,7 @@
   "buildCommand": "echo 'Site statique : rien à construire'",
   "outputDirectory": ".",
   "headers": [
+    {"source": "/sezame/cas/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
     {"source": "/(fonts|media|cases|dalili-app)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
   ]
 }
