@@ -74,11 +74,11 @@ const gog = i => { $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', +b
 
 /* test de 5 secondes */
 const im = $('#vue5'), so = $('#test source'), vo = $('#voile'), ja = $('#jauge'), cq = $('#cinq'), AL = {avant: 'Haut de page actuel : Votre prêt immobilier a été refusé ?', apres: 'Haut de page réécrit : La banque a refusé votre prêt ? Sezame achète le logement, vous y emménagez.'}; let fin = 0;
-const stop = () => { clearTimeout(fin); vo.hidden = true; ja.classList.remove('on'); cq.disabled = false; cq.textContent = 'Regarder 5 secondes'; };
-const vers = async a => { stop(); $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); so.srcset = `/sezame/cas/media/${a}-m.webp?v=5`; im.src = `/sezame/cas/media/${a}-d.webp?v=5`; im.alt = AL[a]; try { await im.decode(); } catch {} };
+const stop = () => { clearTimeout(fin); vo.hidden = true; ja.classList.remove('on'); cq.disabled = false; cq.innerHTML = '<span>Regarder </span>5 secondes'; };
+const vers = async a => { stop(); $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); so.srcset = `/sezame/cas/media/${a}-m.webp?v=6`; im.src = `/sezame/cas/media/${a}-d.webp?v=6`; im.alt = AL[a]; try { await im.decode(); } catch {} };
 $$('[data-a]').forEach(b => b.onclick = () => { vers(b.dataset.a); voir($('.tbar'), true); });
 cq.onclick = () => { stop(); tel.matches ? voir($('.fen5'), true) : $('.nav5').scrollIntoView({block: 'nearest'}); cq.disabled = true; cq.textContent = 'Regarde bien'; void ja.offsetWidth; ja.classList.add('on'); fin = setTimeout(() => { stop(); vo.hidden = false; $('#revoir').focus({preventScroll: true}); }, 5000); };
-$('#revoir').onclick = stop; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); new Image().src = `/sezame/cas/media/apres-${matchMedia('(max-width:700px)').matches ? 'm' : 'd'}.webp?v=5`; } }, {rootMargin: '400px'}).observe($('#test'));
+$('#revoir').onclick = stop; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); new Image().src = `/sezame/cas/media/apres-${matchMedia('(max-width:700px)').matches ? 'm' : 'd'}.webp?v=6`; } }, {rootMargin: '400px'}).observe($('#test'));
 
 /* scène : les polices servent aussi à dessiner la lettre */
 const go = () => Pli.hero($('#pli')); Promise.race([Promise.all(['600 40px Bricolage', '800 40px Bricolage', '400 40px Inter', '600 40px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).then(go, go);
